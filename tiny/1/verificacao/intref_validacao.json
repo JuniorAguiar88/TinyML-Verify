@@ -1,0 +1,25 @@
+{
+  "total": 719,
+  "exatos": 719,
+  "por_origem": {
+    "holdout": {
+      "exatos": 600,
+      "total": 600
+    },
+    "sintetico": {
+      "exatos": 50,
+      "total": 50
+    },
+    "ood_v1": {
+      "exatos": 30,
+      "total": 30
+    },
+    "ood_v2": {
+      "exatos": 39,
+      "total": 39
+    }
+  },
+  "divergentes": [],
+  "lut_min": -123,
+  "lut_max": 127
+}

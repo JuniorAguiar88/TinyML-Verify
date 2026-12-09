@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="console">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TinyML-Verify · Bancada de Apresentação</title>
+<style>
+:root{
+--ink-900:#050912; --ink-800:#080f1e; --ink-700:#0c1729; --ink-600:#112139;
+--ink-500:#172c4a; --ink-400:#20395c; --line:#1d3355; --line-soft:#16273f;
+--txt:#e9f0fb; --txt-2:#a9bdd8; --txt-3:#6f88a8;
+--cyan:#22d3ee; --cyan-deep:#0891b2;
+--green:#3ddc84; --green-deep:#128a4a;
+--red:#ff4d6d; --red-deep:#c0233f;
+--amber:#ffb020; --amber-deep:#b06a00;
+--violet:#a78bfa; --magenta:#f472b6; --lime:#c3f53c;
+--surface:rgba(12,23,41,.82); --surface-2:rgba(17,33,57,.7);
+--scrim:rgba(3,7,15,.78);
+--glow-cyan:0 0 24px rgba(34,211,238,.35);
+--rail-w:74px; --top-h:58px; --bot-h:52px;
+--mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+--sans:"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;
+}
+[data-theme="paper"]{
+--ink-900:#eef1f6; --ink-800:#ffffff; --ink-700:#ffffff; --ink-600:#f4f7fb;
+--ink-500:#eaeff7; --ink-400:#dfe6f0; --line:#c9d5e4; --line-soft:#e2e9f2;
+--txt:#10203a; --txt-2:#3d5474; --txt-3:#6b819e;
+--cyan:#0e7490; --cyan-deep:#0b5566;
+--green:#1b7a3d; --green-deep:#125c2c;
+--red:#c0392b; --red-deep:#96271b;
+--amber:#a86200; --amber-deep:#7d4900;
+--violet:#6d47d9; --magenta:#c2185b; --lime:#5c7a00;
+--surface:rgba(255,255,255,.92); --surface-2:rgba(244,247,251,.9);
+--scrim:rgba(230,235,243,.85);
+--glow-cyan:0 0 0 rgba(0,0,0,0);
+}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{height:100%}
+body{margin:0;font-family:var(--sans);color:var(--txt);background:var(--ink-900);overflow:hidden;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:var(--cyan-deep) var(--ink-700)}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:var(--ink-700);border-radius:9px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--cyan-deep));border-radius:9px;border:2px solid var(--ink-700)}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bg .mesh{position:absolute;inset:-20%;
+background:
+radial-gradient(46% 38% at 14% 12%, rgba(34,211,238,.16), transparent 62%),
+radial-gradient(40% 44% at 88% 22%, rgba(167,139,250,.14), transparent 64%),
+radial-gradient(52% 40% at 62% 92%, rgba(255,77,109,.10), transparent 66%),
+radial-gradient(38% 34% at 26% 78%, rgba(61,220,132,.10), transparent 62%);
+filter:blur(18px);animation:drift 34s ease-in-out infinite alternate}
+[data-theme="paper"] #bg .mesh{opacity:.30}
+@keyframes drift{0%{transform:translate3d(-2%,-1%,0) scale(1)}100%{transform:translate3d(3%,2%,0) scale(1.08)}}
+#bg .grid{position:absolute;inset:0;opacity:.5;
+background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+background-size:46px 46px;mask-image:radial-gradient(120% 100% at 50% 0%,#000 30%,transparent 88%)}
+#bg .grain{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bg .scan{position:absolute;left:0;right:0;height:180px;background:linear-gradient(180deg,transparent,rgba(34,211,238,.055),transparent);animation:scan 11s linear infinite}
+@keyframes scan{0%{top:-190px}100%{top:100%}}
+[data-theme="paper"] #bg .scan{display:none}
+.app{position:relative;z-index:1;height:100%;display:grid;
+grid-template-columns:var(--rail-w) minmax(0,1fr);
+grid-template-rows:var(--top-h) minmax(0,1fr) var(--bot-h)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;
+background:linear-gradient(180deg,var(--ink-800),var(--ink-700));border-bottom:1px solid var(--line);position:relative;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:30px;height:30px;flex:none;border-radius:8px;position:relative;
+background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--red),var(--amber),var(--green),var(--cyan));box-shadow:var(--glow-cyan)}
+.mark::after{content:"";position:absolute;inset:3px;border-radius:5px;background:var(--ink-800)}
+.mark i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan);z-index:2}
+.brand h1{margin:0;font-size:14.5px;font-weight:700;white-space:nowrap}
+.brand small{display:block;font-size:10.5px;color:var(--txt-3);font-weight:500}
+.part-pill{font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--cyan);background:var(--ink-600);white-space:nowrap}
+.spacer{flex:1}
+.timer{display:flex;align-items:center;gap:9px;padding:5px 11px;border-radius:10px;background:var(--ink-600);border:1px solid var(--line)}
+.timer .clock{font-family:var(--mono);font-size:16px;font-weight:700;line-height:1}
+.timer .pace{font-family:var(--mono);font-size:9.5px;color:var(--txt-3);line-height:1.3}
+.timer .pace.ahead{color:var(--green)} .timer .pace.behind{color:var(--amber)}
+.tbtn{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--ink-500);color:var(--txt-2);cursor:pointer;display:grid;place-items:center;transition:.15s}
+.tbtn:hover{color:var(--cyan);border-color:var(--cyan)}
+.tbtn svg{width:13px;height:13px;fill:currentColor}
+.tools{display:flex;gap:6px}
+.tool{height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--ink-600);color:var(--txt-2);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.16s;white-space:nowrap;font-family:var(--sans)}
+.tool:hover{color:var(--txt);border-color:var(--cyan);background:var(--ink-500)}
+.tool[aria-pressed="true"]{color:var(--ink-900);background:linear-gradient(135deg,var(--cyan),var(--cyan-deep));border-color:var(--cyan)}
+[data-theme="paper"] .tool[aria-pressed="true"]{color:#fff}
+.tool svg{width:14px;height:14px;fill:currentColor;flex:none}
+.tool.icon{width:32px;padding:0;justify-content:center}
+.rail{grid-row:2;background:linear-gradient(180deg,var(--ink-800),var(--ink-700));border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;padding:10px 0 14px;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:30}
+.rail .rl{font-family:var(--mono);font-size:8.5px;letter-spacing:1.2px;color:var(--txt-3);margin:7px 0 3px}
+.dot{width:44px;height:34px;border-radius:9px;border:1px solid var(--line-soft);background:var(--ink-600);color:var(--txt-3);font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer;display:grid;place-items:center;position:relative;transition:.16s;flex:none}
+.dot:hover{color:var(--txt);border-color:var(--cyan);transform:scale(1.06)}
+.dot.on{color:var(--ink-900);background:linear-gradient(135deg,var(--cyan),var(--cyan-deep));border-color:var(--cyan);box-shadow:var(--glow-cyan)}
+[data-theme="paper"] .dot.on{color:#fff}
+.dot.p2::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--violet)}
+.dot.on.p2::before{background:var(--ink-900)}
+.dot i{position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:99px;font-style:normal}
+.dot i.ok{background:var(--green)} .dot i.bad{background:var(--red)} .dot i.warn{background:var(--amber)}
+.stage{grid-row:2;grid-column:2;position:relative;display:grid;place-items:center;overflow:hidden;padding:16px;min-width:0;min-height:0}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;width:1280px;height:720px;padding:44px 52px 54px;
+background:linear-gradient(158deg,var(--ink-800) 0%,var(--ink-700) 58%,var(--ink-600) 100%);
+border:1px solid var(--line);border-radius:16px;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;
+transition:opacity .34s ease, transform .34s cubic-bezier(.2,.8,.25,1);transform:translateY(16px) scale(.985);display:flex;flex-direction:column}
+.slide.on{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;background:radial-gradient(90% 60% at 82% -10%,rgba(34,211,238,.09),transparent 60%)}
+[data-theme="paper"] .slide{background:#fff;border-color:#c9d5e4}
+[data-theme="paper"] .slide::after{background:radial-gradient(90% 60% at 82% -10%,rgba(14,116,144,.05),transparent 60%)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:var(--cyan);font-weight:600;display:flex;align-items:center;gap:9px;flex:none}
+.kicker::before{content:"";width:22px;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);border-radius:2px}
+.slide h2{font-size:36px;line-height:1.1;margin:10px 0 14px;font-weight:700;letter-spacing:-.4px;padding-bottom:11px;border-bottom:2px solid var(--line);flex:none;position:relative}
+.slide h2::after{content:"";position:absolute;left:0;bottom:-2px;width:96px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.slide p{font-size:17px;line-height:1.5;margin:0;color:var(--txt-2)}
+.slide p b,.slide li b{color:var(--txt);font-weight:700}
+.slide ul{margin:0;padding-left:19px;display:flex;flex-direction:column;gap:6px}
+.slide li{font-size:16.5px;line-height:1.45;color:var(--txt-2)}
+.slide li::marker{color:var(--cyan)}
+.small{font-size:13.5px!important;color:var(--txt-3)!important;line-height:1.45}
+.cols{display:flex;gap:22px;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{background:linear-gradient(180deg,var(--ink-500),var(--ink-600));color:var(--txt);padding:8px 11px;text-align:left;font-weight:700;font-size:13px;border-bottom:1px solid var(--line)}
+td{padding:7px 11px;border-bottom:1px solid var(--line-soft);color:var(--txt-2)}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:rgba(255,255,255,.022)}
+[data-theme="paper"] tr:nth-child(even) td{background:#f4f7fb}
+td b{color:var(--txt)}
+.ok{color:var(--green)!important;font-weight:700}
+.fail{color:var(--red)!important;font-weight:700}
+.warn{color:var(--amber)!important;font-weight:700}
+.vio{color:var(--violet)!important;font-weight:700}
+.box{border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:10px;padding:12px 15px;background:var(--surface-2);font-size:15.5px;line-height:1.5;color:var(--txt-2)}
+.box b{color:var(--txt)}
+.box.red{border-left-color:var(--red);background:linear-gradient(100deg,rgba(255,77,109,.10),var(--surface-2))}
+.box.green{border-left-color:var(--green);background:linear-gradient(100deg,rgba(61,220,132,.10),var(--surface-2))}
+.box.orange{border-left-color:var(--amber);background:linear-gradient(100deg,rgba(255,176,32,.10),var(--surface-2))}
+.box.violet{border-left-color:var(--violet);background:linear-gradient(100deg,rgba(167,139,250,.10),var(--surface-2))}
+.box ul{margin-top:7px}
+.box li{font-size:15px}
+.formula{font-family:var(--mono);font-size:17px;background:var(--ink-600);border:1px solid var(--line);padding:11px 15px;border-radius:10px;color:var(--cyan);box-shadow:inset 0 0 24px rgba(34,211,238,.06)}
+.banner{background:linear-gradient(100deg,var(--red-deep),var(--red));color:#fff;font-size:21px;font-weight:800;padding:12px 18px;border-radius:11px;box-shadow:0 6px 26px rgba(255,77,109,.28);display:flex;align-items:center;gap:12px}
+.banner.ok{background:linear-gradient(100deg,var(--green-deep),var(--green));box-shadow:0 6px 26px rgba(61,220,132,.28)}
+.banner .pulse{width:11px;height:11px;border-radius:99px;background:#fff;flex:none;animation:bp 1.5s ease-in-out infinite}
+@keyframes bp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.stat{display:inline-flex;align-items:baseline;gap:7px;background:var(--ink-600);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:14px;color:var(--txt-2);margin:0 6px 6px 0}
+.stat b{color:var(--cyan);font-size:19px;font-family:var(--mono);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:0}
+.foot{position:absolute;left:52px;right:52px;bottom:16px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;color:var(--txt-3);border-top:1px solid var(--line-soft);padding-top:8px}
+.foot .fp{display:flex;gap:3px}
+.foot .fp span{width:12px;height:3px;border-radius:2px;background:var(--line)}
+.foot .fp span.a{background:var(--cyan)}
+canvas{display:block;width:100%;border-radius:10px}
+.cv-wrap{position:relative;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:linear-gradient(180deg,var(--ink-800),var(--ink-700))}
+.cv-tag{position:absolute;left:10px;top:8px;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--txt-3);text-transform:uppercase;pointer-events:none;z-index:2}
+.cv-read{position:absolute;right:10px;top:8px;font-family:var(--mono);font-size:11px;color:var(--cyan);pointer-events:none;z-index:2;text-align:right;line-height:1.4}
+.cover{justify-content:flex-start;padding-bottom:0}
+.cover .ttl{font-size:74px;font-weight:800;letter-spacing:-2.2px;line-height:.98;margin:12px 0 6px;background:linear-gradient(96deg,var(--txt) 8%,var(--cyan) 46%,var(--violet) 78%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="paper"] .cover .ttl{background:linear-gradient(96deg,#0d2c54 8%,#0e7490 52%,#6d47d9);-webkit-background-clip:text;background-clip:text}
+.cover .sub{font-size:22px;color:var(--txt-2);max-width:900px;line-height:1.35;margin-bottom:14px}
+.cover .authors{font-family:var(--mono);font-size:14px;color:var(--txt-3)}
+.phen{display:flex;gap:10px;margin:4px 0 12px}
+.phen div{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--surface-2);border-top:3px solid var(--red)}
+.phen div:nth-child(2){border-top-color:var(--amber)}
+.phen div:nth-child(3){border-top-color:var(--violet)}
+.phen b{display:block;font-size:14.5px;color:var(--txt);margin-bottom:3px}
+.phen span{font-size:12.5px;color:var(--txt-3);line-height:1.35;display:block}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.axis{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--surface-2);cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.axis:hover,.axis.sel{border-color:var(--cyan);transform:translateY(-2px)}
+.axis::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.axis h4{margin:0 0 5px;font-size:15.5px;color:var(--txt);display:flex;align-items:center;gap:7px}
+.axis h4 em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:1px 6px}
+.axis .refs{font-family:var(--mono);font-size:11.5px;color:var(--txt-3);line-height:1.5;margin-bottom:5px}
+.axis .gap{font-size:13px;color:var(--txt-2);line-height:1.4}
+.axis .gap b{color:var(--c)}
+.tensors{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--ink-800)}
+.tensors .tr{display:grid;grid-template-columns:1fr 78px 62px;gap:8px;padding:4.5px 11px;border-bottom:1px solid var(--line-soft);color:var(--txt-3);align-items:center}
+.tensors .tr:last-child{border-bottom:none}
+.tensors .tr.hd{background:var(--ink-600);color:var(--txt-2);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.tensors .tr.amb{background:rgba(255,77,109,.11);color:var(--red)}
+.tensors .tr.hit{background:rgba(61,220,132,.09);color:var(--green)}
+.tensors .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ladder{display:flex;flex-direction:column;gap:8px}
+.rung{display:grid;grid-template-columns:150px 1fr 190px;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--surface-2);position:relative;overflow:hidden;transition:.2s}
+.rung:hover{border-color:var(--cyan);transform:translateX(3px)}
+.rung .lvl{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--txt-3)}
+.rung .lvl b{display:block;font-size:15px;color:var(--txt);letter-spacing:0;text-transform:none;margin-top:2px}
+.rung .desc{font-size:14px;color:var(--txt-2);line-height:1.4}
+.rung .verdict{font-family:var(--mono);font-size:13px;font-weight:700;text-align:right}
+.rung .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--c);width:var(--w)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.prop{border:1px solid var(--line);border-radius:11px;padding:13px;background:var(--surface-2);text-align:center;position:relative;overflow:hidden}
+.prop .pid{font-family:var(--mono);font-size:24px;font-weight:800;color:var(--c);line-height:1}
+.prop .pname{font-size:12.5px;color:var(--txt-3);margin:5px 0 8px;line-height:1.3;min-height:32px}
+.prop .pst{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;display:inline-block;border:1px solid var(--c);color:var(--c)}
+.prop::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.pipe-legend{display:flex;gap:10px}
+.pipe-legend div{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface-2)}
+.pipe-legend b{display:block;font-size:14px;color:var(--c);margin-bottom:2px;font-family:var(--mono)}
+.pipe-legend span{font-size:12.5px;color:var(--txt-3);line-height:1.35}
+.next{display:flex;flex-direction:column;gap:8px;counter-reset:n}
+.next div{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:var(--surface-2);font-size:14.5px;color:var(--txt-2);line-height:1.4}
+.next div::before{counter-increment:n;content:counter(n);font-family:var(--mono);font-weight:800;color:var(--ink-900);background:var(--cyan);width:21px;height:21px;border-radius:6px;flex:none;display:grid;place-items:center;font-size:12px}
+[data-theme="paper"] .next div::before{color:#fff}
+.thanks{font-size:28px;font-weight:800;background:linear-gradient(96deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.statusbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 14px;background:linear-gradient(180deg,var(--ink-700),var(--ink-800));border-top:1px solid var(--line);z-index:40}
+.nav{display:flex;gap:6px}
+.nbtn{width:34px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--ink-600);color:var(--txt-2);cursor:pointer;display:grid;place-items:center;transition:.15s}
+.nbtn:hover:not(:disabled){color:var(--cyan);border-color:var(--cyan)}
+.nbtn:disabled{opacity:.32;cursor:not-allowed}
+.nbtn svg{width:15px;height:15px;fill:currentColor}
+.scrub{flex:1;display:flex;gap:3px;height:22px;align-items:center;min-width:0}
+.scrub button{flex:1;height:7px;border-radius:99px;border:none;background:var(--ink-400);cursor:pointer;transition:.18s;padding:0}
+.scrub button:hover{height:13px;background:var(--txt-3)}
+.scrub button.done{background:var(--cyan-deep)}
+.scrub button.on{height:13px;background:linear-gradient(90deg,var(--cyan),var(--lime));box-shadow:var(--glow-cyan)}
+.scrub button.p2s{border-top:1px solid var(--violet)}
+.stitle{font-size:12px;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px;font-weight:600}
+.keys{font-family:var(--mono);font-size:10px;color:var(--txt-3);white-space:nowrap;display:flex;gap:8px}
+.keys kbd{background:var(--ink-600);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--txt-2)}
+.overview{position:fixed;inset:0;z-index:80;background:var(--scrim);backdrop-filter:blur(14px);display:none;flex-direction:column;padding:18px 22px}
+.overview.open{display:flex}
+.ovhead{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex:none}
+.ovhead h3{margin:0;font-size:19px;font-weight:700}
+.ovgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px;align-content:start;padding-right:5px}
+.ovcard{border:1px solid var(--line);border-radius:12px;background:var(--ink-700);cursor:pointer;overflow:hidden;transition:.18s;text-align:left;padding:0;font-family:var(--sans);color:inherit;display:block}
+.ovcard:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.ovcard.on{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.3)}
+.ovcard .thumb{height:104px;position:relative;overflow:hidden;background:linear-gradient(150deg,var(--ink-800),var(--ink-600));border-bottom:1px solid var(--line)}
+.ovcard .thumb canvas{position:absolute;inset:0;width:100%;height:100%}
+.ovcard .num{position:absolute;left:8px;top:7px;font-family:var(--mono);font-size:10px;font-weight:800;background:var(--cyan);color:var(--ink-900);border-radius:5px;padding:1px 6px;z-index:2}
+[data-theme="paper"] .ovcard .num{color:#fff}
+.ovcard .meta{padding:9px 11px}
+.ovcard .kk{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--cyan);text-transform:uppercase}
+.ovcard .tt{font-size:12.5px;font-weight:600;color:var(--txt);margin-top:3px;line-height:1.3}
+.notes{position:fixed;right:14px;bottom:calc(var(--bot-h) + 14px);width:400px;max-height:min(58vh,460px);z-index:60;background:var(--surface);backdrop-filter:blur(16px);border:1px solid var(--cyan);border-radius:13px;box-shadow:0 20px 54px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
+.notes.open{display:flex}
+.notes header{display:flex;align-items:center;gap:9px;padding:10px 13px;border-bottom:1px solid var(--line);background:var(--ink-600);flex:none}
+.notes header b{font-size:12.5px;flex:1}
+.notes header .tt{font-family:var(--mono);font-size:11px;color:var(--cyan)}
+.notes .nbody{padding:13px;overflow-y:auto;font-size:14px;line-height:1.62;color:var(--txt-2)}
+.notes .nbody p{font-size:14px;margin:0 0 9px}
+.notes .nbody em{color:var(--amber);font-style:normal;font-family:var(--mono);font-size:12px}
+.notes .nbody strong{color:var(--txt)}
+.toast{position:fixed;left:50%;bottom:calc(var(--bot-h) + 20px);transform:translate(-50%,20px);background:var(--ink-600);border:1px solid var(--cyan);color:var(--txt);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:95;opacity:0;pointer-events:none;transition:.28s;display:flex;align-items:center;gap:9px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .d{width:7px;height:7px;border-radius:99px;background:var(--cyan)}
+.print-only{display:none}
+@media (max-width:1180px){.brand small{display:none}.keys{display:none}}
+@media (max-width:980px){.notes{right:14px;left:14px;width:auto}.stitle{max-width:150px}}
+@media (max-width:720px){
+:root{--rail-w:0px;--top-h:54px;--bot-h:56px}
+.rail{position:fixed;left:0;right:0;bottom:var(--bot-h);top:auto;height:46px;flex-direction:row;border-right:none;border-top:1px solid var(--line);padding:0 8px;gap:5px;overflow-x:auto;overflow-y:hidden;align-items:center;z-index:35}
+.rail .rl{display:none}
+.dot{width:32px;height:28px;font-size:11px}
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--top-h) minmax(0,1fr) var(--bot-h)}
+.stage{grid-column:1;padding:8px 8px 54px}
+.brand h1{font-size:12.5px}.part-pill{display:none}.timer .pace{display:none}
+.tool span{display:none}.tool{width:32px;padding:0;justify-content:center}
+.stitle{display:none}.statusbar{gap:8px;padding:0 9px}
+.notes{bottom:calc(var(--bot-h) + 56px);max-height:44vh}
+.ovgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.ovcard .thumb{height:76px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.05ms!important}}
+@page{size:320mm 180mm;margin:0}
+@media print{
+html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+#bg,.topbar,.rail,.statusbar,.overview,.notes,.toast{display:none!important}
+.app{display:block!important;height:auto!important}
+.stage{display:block!important;padding:0!important;overflow:visible!important}
+#deck{position:static!important;width:auto!important;height:auto!important;transform:none!important}
+.slide{position:relative!important;inset:auto!important;opacity:1!important;visibility:visible!important;transform:none!important;width:320mm!important;height:180mm!important;page-break-after:always;break-after:page;border:none!important;border-radius:0!important;background:#fff!important;color:#10203a!important;padding:14mm 16mm 12mm!important;display:flex!important}
+.slide:last-child{page-break-after:auto}
+.slide::after{display:none}
+.slide>*{transform:scale(.944882);transform-origin:top left}
+.slide .body,.slide .cols,.slide .foot{transform:none}
+.slide{font-size:94.5%}
+canvas{display:none!important}
+.print-only{display:block!important;width:100%;border-radius:8px}
+.cv-wrap{border-color:#c9d5e4!important;background:#fff!important}
+.foot{position:absolute!important;left:16mm!important;right:16mm!important;bottom:7mm!important}
+}
+</style>
+</head>
+<body>
+<div id="bg"><div class="mesh"></div><div class="grid"></div><div class="scan"></div><div class="grain"></div></div>
+<div class="app">
+<header class="topbar">
+<div class="brand"><div class="mark"><i>∀</i></div><div><h1>TinyML-Verify</h1><small>Bancada de apresentação · UFAM</small></div></div>
+<span class="part-pill" id="partPill">PARTE I · 1/8</span>
+<div class="spacer"></div>
+<div class="timer">
+<button class="tbtn" id="tPlay" title="Iniciar / pausar cronômetro (Enter)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+<div><div class="clock" id="tClock">00:00</div><div class="pace" id="tPace">alvo 12:00</div></div>
+<button class="tbtn" id="tReset" title="Zerar cronômetro"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+</div>
+<div class="tools">
+<button class="tool" id="btnSound" aria-pressed="true" title="Som (M)"><svg viewBox="0 0 24 24" id="icoSound"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg><span>Som</span></button>
+<button class="tool icon" id="btnNotes" aria-pressed="false" title="Roteiro (N)"><svg viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 5h16v2H4zm0 5h11v2H4zm0 5h11v2H4z"/></svg></button>
+<button class="tool icon" id="btnOverview" title="Visão geral (O)"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg></button>
+<button class="tool icon" id="btnTheme" title="Tema (T)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A5.4 5.4 0 0 1 12 3z"/></svg></button>
+<button class="tool icon" id="btnFull" title="Tela cheia (F)"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg></button>
+<button class="tool" id="btnPrint" title="Exportar PDF (P)"><svg viewBox="0 0 24 24"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8zm3-7a1 1 0 1 1 1-1 1 1 0 0 1-1 1zM18 3H6v4h12z"/></svg><span>PDF</span></button>
+</div>
+</header>
+<nav class="rail" id="rail"></nav>
+<div class="stage" id="stage">
+<div id="deck">
+
+<section class="slide cover" data-title="Abertura: a lacuna" data-kicker="UFAM · Engenharia Elétrica e Computação" data-part="1" data-t="0" data-dur="30">
+<div class="kicker">UFAM · Faculdade de Engenharia Elétrica e Computação</div>
+<div class="ttl">TinyML-Verify</div>
+<div class="sub">Verificação formal de modelos quantizados em TensorFlow Lite Micro</div>
+<div class="phen">
+<div><b>Divergência silenciosa</b><span>A saída INT8 afasta-se do float32 em casos de borda sem aparecer na acurácia agregada.</span></div>
+<div><b>Violação de segurança</b><span>Nenhum teste convencional cobre todo o espaço de entradas de um dispositivo médico.</span></div>
+<div><b>Largura finita (FWL)</b><span>Overflow, ciclos-limite e perda de estabilidade, como nos controladores do DSVerifier.</span></div>
+</div>
+<div class="cv-wrap" style="flex:1;min-height:150px">
+<span class="cv-tag">MIT-BIH · MLII · 360 Hz · janela de 187 amostras</span>
+<span class="cv-read" id="ecgRead">—</span>
+<canvas id="c-ecg" data-w="1176" data-h="212"></canvas>
+</div>
+<div class="authors" style="margin-top:10px">Jose Wilson Aguiar Júnior · Evandro Salvador Marinho da Silva</div>
+<div class="foot"><span>O TFLite Micro executa e retorna um resultado. Não oferece garantia formal.</span><span class="fp"></span><span>01 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Trabalhos correlatos: quatro eixos" data-kicker="Seções I e II · Estado da arte" data-part="1" data-t="30" data-dur="50">
+<div class="kicker">Seções I e II · Estado da arte</div>
+<h2>Quatro eixos, nenhum completo</h2>
+<div class="body">
+<div class="matrix" id="matrix">
+<div class="axis" style="--c:var(--cyan)" data-axis="0" tabindex="0"><h4>Implantação TinyML <em>eixo 1</em></h4><div class="refs">David et al. [1] · Jacob et al. [2] · Warden [9]</div><div class="gap">Geram C ANSI e quantizam INT8, <b>sem garantias formais</b>.</div></div>
+<div class="axis" style="--c:var(--violet)" data-axis="1" tabindex="0"><h4>Verificação de redes <em>eixo 2</em></h4><div class="refs">Katz [7] Reluplex · Wang [11] β-CROWN · Manino [12]</div><div class="gap">Operam em float32/64, <b>ignoram o FWL do INT8</b>.</div></div>
+<div class="axis" style="--c:var(--green)" data-axis="2" tabindex="0"><h4>Software embarcado <em>eixo 3</em></h4><div class="refs">Gadelha [3] k-indução · Ismail [4] DSVerifier · Cordeiro [8]</div><div class="gap">Verificam ponto fixo, <b>não escalam para grafos neurais</b>.</div></div>
+<div class="axis" style="--c:var(--magenta)" data-axis="3" tabindex="0"><h4>Reparo de quantização <em>eixo 4</em></h4><div class="refs">Matos Jr. et al. [5] · Song et al. [6] QNNRepair</div><div class="gap">Refinam por contraexemplo <b>em Python, sem validar o código implantado</b>.</div></div>
+</div>
+<div class="box green"><b>Posicionamento.</b> O TinyML-Verify une os quatro eixos: trata a aritmética quantizada materializada em C ANSI como programa embarcado verificável via ESBMC, com validação no dispositivo real. <b class="ok">P1</b> e <b class="ok">P2</b> provadas; <b class="vio">P4</b> violada, confirmada formalmente e <b class="ok">corrigida por CEGIS</b>.</div>
+<p class="small" id="axisHint">Clique em um eixo para destacar a lacuna que ele deixa em aberto.</p>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>02 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Dataset, rede e quantização" data-kicker="Parte I · Implementação (V e VI)" data-part="1" data-t="80" data-dur="45">
+<div class="kicker">Parte I · Implementação (Seções V e VI)</div>
+<h2>Dataset, rede e quantização</h2>
+<div class="body">
+<div class="cols" style="flex:1">
+<div class="col" style="flex:1.15">
+<div class="cv-wrap" style="height:132px"><span class="cv-tag">janela centrada no pico R · 187 amostras ≈ 0,52 s</span><canvas id="c-window" data-w="640" data-h="132"></canvas></div>
+<ul>
+<li><b>23 registros</b> · canal MLII · 360 Hz · 11 bits</li>
+<li>Undersampling deliberado: <b>3.000 amostras</b> (2.400 / 600)</li>
+<li>Decisão de projeto para viabilizar a prova formal</li>
+</ul>
+<div class="formula" style="font-size:14px">187 → Dense(32, ReLU) → Dense(16, ReLU) → Dense(1, σ)</div>
+</div>
+<div class="col">
+<div class="cv-wrap" style="height:170px"><span class="cv-tag">propagação do sinal na MLP · 6.561 parâmetros</span><canvas id="c-net" data-w="500" data-h="170"></canvas></div>
+<table style="font-size:14px">
+<tr><th>Artefato</th><th>Tamanho</th><th>Acurácia hold-out</th></tr>
+<tr><td>float32 (.h5)</td><td>109,29 KB</td><td><b>77,50%</b> (465/600)</td></tr>
+<tr><td>INT8 v1 no ESP32</td><td><b>11,06 KB</b></td><td><b>77,83%</b> (467/600)</td></tr>
+<tr><td>Compressão</td><td colspan="2" class="ok"><b>89,9%</b></td></tr>
+</table>
+</div>
+</div>
+<div class="box orange">Calibração com apenas <b>100 amostras</b>. Guardem esse número: ele volta na Parte II.
+<b>Acurácia preservada não é garantia de segurança.</b> O patamar é ~78%, e não 82% como constava em versão anterior.</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>03 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Falha de inferência estrutural" data-kicker="Parte I · Seção IV.II.I" data-part="1" data-t="125" data-dur="45">
+<div class="kicker">Parte I · Seção IV.II.I</div>
+<h2>Falha de inferência estrutural na extração</h2>
+<div class="body">
+<div class="cols" style="flex:1">
+<div class="col" style="flex:1.05">
+<div class="box red" style="padding:9px 13px;font-size:14.5px"><b>Sintoma:</b> cabeçalho <code>.h</code> vazio ou viés no lugar da matriz de pesos.</div>
+<div class="tensors" id="tensorList"><div class="tr hd"><span>tensor (nome real)</span><span>shape</span><span>dtype</span></div></div>
+<p class="small"><b>Três tensores com shape [1] e INT32.</b> Forma e tipo, isolados, não desambiguam.</p>
+</div>
+<div class="col">
+<div class="box" style="font-size:14.5px"><b>Diagnóstico — <code>debug_tflite.py</code></b>
+<ul><li>Compilador renomeia: <code style="color:var(--amber)">kernel → sequential/dense_1/MatMul</code></li><li>Altera a ordem sequencial de armazenamento</li><li>Heurísticas de substring e de posição tornam-se inválidas</li></ul></div>
+<div class="box green" style="font-size:14.5px"><b>Correção — <code>extract_weights_to_c2.py</code></b>
+<ul><li>Mapeamento determinístico por <b>nome exato</b> ou papel no grafo</li><li>Contrato estrutural: dimensionalidade, forma e tipo</li><li>Dimensões dos arrays derivadas dos shapes reais</li></ul></div>
+<p class="small">Refinamento guiado por evidência — o mesmo princípio do framework: diagnosticar por evidência, não por suposição.</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>04 / 15</span></div>
+</section>
+
+<section class="slide" data-title="A verificação monolítica é intratável" data-kicker="Parte I · VII.B · Anexo A.1–A.2" data-part="1" data-t="170" data-dur="60" data-verdict="bad">
+<div class="kicker">Parte I · Resultados (VII.B · Anexo A.1 e A.2)</div>
+<h2>A verificação monolítica é intratável</h2>
+<div class="body">
+<div class="cols" style="flex:1">
+<div class="col" style="flex:1.35">
+<div class="cv-wrap" style="flex:1;min-height:238px"><span class="cv-tag">VCCs remanescentes no passo indutivo</span><span class="cv-read" id="vccRead">—</span><canvas id="c-vcc" data-w="700" data-h="252"></canvas></div>
+<table style="font-size:13.5px">
+<tr><th>k</th><th>VCCs irrestrita</th><th>Tempo</th><th>VCCs |x|≤64</th><th>Tempo</th></tr>
+<tr><td>2</td><td>104</td><td>0,436 s</td><td>112</td><td>0,530 s</td></tr>
+<tr><td>4</td><td>318</td><td>2,533 s</td><td>334</td><td>2,919 s</td></tr>
+<tr><td>5</td><td>467</td><td><b>9,162 s</b></td><td>487</td><td><b>15,053 s</b></td></tr>
+<tr><td>6</td><td><b>644</b></td><td class="fail">TIMEOUT</td><td><b>668</b></td><td class="fail">TIMEOUT</td></tr>
+</table>
+</div>
+<div class="col">
+<div class="box" style="font-size:14.5px"><b>BMC com desenrolamento total</b><br>Symex 9,717 s · 48.450 atribuições<br><b>102.699 VCCs</b> → 20.160 restantes</div>
+<div class="box red" style="font-size:14.5px">Bitwuzla: não resolveu em <b>600 s</b><br>Boolector: esgotou a memória da VM, sem veredito</div>
+<div class="box orange" style="font-size:14px">Condição de avanço exige <b>k ≥ 188</b> para desenrolar o laço de 187 iterações. Modo paralelo (300 s): <b>UNKNOWN</b>.</div>
+<p class="small">Tempos variam entre execuções (não-determinismo do solver). Fato robusto: <b>timeout em k=6 nas duas variantes</b>. O gargalo é a capacidade de decisão, não a modelagem.</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>05 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Refinamento guiado por evidência" data-kicker="Parte I · VII.C e VII.D · Anexo A.3–A.5" data-part="1" data-t="230" data-dur="60">
+<div class="kicker">Parte I · Resultados (VII.C e VII.D · Anexo A.3 a A.5)</div>
+<h2>Refinamento guiado por evidência: decomposição</h2>
+<div class="body">
+<div class="box orange" style="font-size:14.5px;padding:10px 14px"><b>Evidência estrutural.</b> As ativações intermediárias reais são INT8 — o TFLite requantiza entre camadas. O harness monolítico propagava INT32: superaproximação infiel.</div>
+<div class="ladder" id="ladder">
+<div class="rung" style="--c:var(--red);--w:100%"><div class="lvl">nível 0<b>Monolítico</b></div><div class="desc">Rede inteira em uma fórmula · 187 entradas simbólicas</div><div class="verdict fail">TIMEOUT k=6</div><div class="bar"></div></div>
+<div class="rung" style="--c:var(--green);--w:72%"><div class="lvl">nível 1<b>Por camada</b></div><div class="desc">Camada de saída isolada · domínio INT8 completo</div><div class="verdict ok">24 props · 3,156 s</div><div class="bar"></div></div>
+<div class="rung" style="--c:var(--red);--w:72%"><div class="lvl">nível 1<b>Camada 2 inteira</b></div><div class="desc">1.219 VCCs · 512 multiplicações simbólicas numa fórmula</div><div class="verdict fail">Bitwuzla + Z3</div><div class="bar"></div></div>
+<div class="rung" style="--c:var(--amber);--w:72%"><div class="lvl">nível 1<b>Camada 1</b></div><div class="desc">k-indução de k=1 a k=50 sem acionar o passo indutivo</div><div class="verdict warn">UNKNOWN</div><div class="bar"></div></div>
+<div class="rung" style="--c:var(--green);--w:34%"><div class="lvl">nível 2<b>Por neurônio</b></div><div class="desc">Camada 2 · um produto escalar de 32 termos por consulta</div><div class="verdict ok">16/16 · 368 provas</div><div class="bar"></div></div>
+<div class="rung" style="--c:var(--red);--w:34%"><div class="lvl">nível 2<b>Camada 1</b></div><div class="desc">32 consultas · 187 variáveis simbólicas em cada uma</div><div class="verdict fail">32 timeouts</div><div class="bar"></div></div>
+</div>
+<p class="small">Domínio: INT8 completo [−128, 127]. 23 propriedades por neurônio na camada 2. O impasse da camada 1 motiva a técnica do próximo slide.</p>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>06 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Certificado analítico por intervalos" data-kicker="Parte I · Seção VII.E" data-part="1" data-t="290" data-dur="50" data-verdict="ok">
+<div class="kicker">Parte I · Resultados (Seção VII.E)</div>
+<h2>Certificado analítico por análise de intervalos</h2>
+<div class="body">
+<p style="font-size:15px">Se o limite é diretamente dedutível, não faz sentido pagar o custo de um solver SMT. Sob <b>A1</b> (ativações INT8), <b>A2</b> (pesos e entradas INT8) e <b>A3</b> (acumuladores INT32):</p>
+<div class="formula" style="font-size:15px">|w·x| ≤ 128 × 128 = 16.384 &nbsp;·&nbsp; implantado: |w_q·(x_q − zp)| ≤ 127 × 255 = 32.385</div>
+<div class="cv-wrap" style="height:140px"><span class="cv-tag">pico do acumulador contra INT32_MAX = 2.147.483.647</span><span class="cv-read" id="certRead">—</span><canvas id="c-cert" data-w="1176" data-h="140"></canvas></div>
+<table style="font-size:13.5px">
+<tr><th>Camada</th><th>Genérico (16.384)</th><th>% INT32_MAX</th><th>Aritmética implantada</th><th>% INT32_MAX</th></tr>
+<tr><td>1 · 187 termos</td><td>3.065.471</td><td class="ok">0,14%</td><td><b>6.057.658</b></td><td class="ok"><b>0,282%</b> · folga 354×</td></tr>
+<tr><td>2 · 32 termos</td><td>524.973</td><td class="ok">0,02%</td><td>1.037.005</td><td class="ok">0,048%</td></tr>
+<tr><td>Saída · 16 termos</td><td>262.603</td><td class="ok">0,01%</td><td>518.619</td><td class="ok">0,024%</td></tr>
+</table>
+<div class="box green" style="font-size:14px"><b>P1 provada para toda a rede, para toda entrada INT8</b> — domínio mais amplo que a pré-condição |x| ≤ 64, agora considerando os zero-points efetivos (zp_in = −128).</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>07 / 15</span></div>
+</section>
+
+<section class="slide" data-title="O que a Parte I estabeleceu" data-kicker="Parte I · Síntese (VII.F)" data-part="1" data-t="340" data-dur="50">
+<div class="kicker">Parte I · Síntese (Seção VII.F)</div>
+<h2>O que a Parte I estabeleceu</h2>
+<div class="body">
+<div class="pgrid">
+<div class="prop" style="--c:var(--green)"><div class="pid">P1</div><div class="pname">Ausência de overflow</div><div class="pst">PROVADA</div></div>
+<div class="prop" style="--c:var(--green)"><div class="pid">P2</div><div class="pname">Limites de saída</div><div class="pst">PROVADA</div></div>
+<div class="prop" style="--c:var(--txt-3)"><div class="pid">P3</div><div class="pname">Robustez local</div><div class="pst">FORA DE ESCOPO</div></div>
+<div class="prop" style="--c:var(--violet)"><div class="pid">P4</div><div class="pname">Invariância de quantização</div><div class="pst">PARTE II</div></div>
+</div>
+<div class="cols" style="flex:1">
+<div class="col">
+<div class="box green" style="font-size:14.5px"><b>P1.</b> Certificado analítico cobrindo a rede inteira, corroborado pelo ESBMC nas camadas 2 e saída sob INT8 completo.</div>
+<div class="box green" style="font-size:14.5px"><b>P2.</b> ESBMC na camada de saída. No artefato implantado a LUT reconstruída emite <b>151 códigos distintos</b>, de −123 a 127: alcance efetivo <b>[0,019531; 0,996094]</b>, estritamente contido em [0,1].</div>
+<p class="small">A camada 1 permanece inconclusiva via SMT e é integralmente coberta pelo certificado. Nenhuma execução retornou contraexemplo.</p>
+</div>
+<div class="col">
+<div class="box orange" style="font-size:14.5px"><b>Ameaças à validade assumidas</b>
+<ul><li>O harness da Parte I não modela zero-points, multiplicadores da requantização nem a LUT da sigmoid</li><li>A aritmética de requantização (A1) não é ela própria verificada</li></ul></div>
+<div class="box violet" style="font-size:14.5px"><b>Ponte para a Parte II.</b> P1 e P2 são estruturais: não são violáveis por escolha de entrada. Para expor os limites semânticos da quantização é preciso outra propriedade — <b>P4</b> — com hardware no laço.</div>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>08 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Três camadas, três escalas de tempo" data-kicker="Parte II · Hardware no laço (VIII)" data-part="2" data-t="390" data-dur="40">
+<div class="kicker">Parte II · Validação com hardware no laço (Seção VIII)</div>
+<h2>Três camadas, três escalas de tempo</h2>
+<div class="body">
+<div class="cv-wrap" style="height:214px"><span class="cv-tag">bancada HIL · fluxo de vetores e vereditos</span><span class="cv-read" id="pipeRead">—</span><canvas id="c-pipe" data-w="1176" data-h="214"></canvas></div>
+<div class="pipe-legend">
+<div style="--c:var(--cyan)"><b>ESP32 · µs</b><span>ESP32-D0WD-V3 rev. v3.1, 240 MHz, executa TFLite Micro sobre o vetor INT8 de 187 amostras. Mediana de 910 µs.</span></div>
+<div style="--c:var(--violet)"><b>PC · s</b><span>Oráculo float32 validado contra Keras 3.15.1, desquantização da saída e cálculo da divergência contra δ.</span></div>
+<div style="--c:var(--amber)"><b>ESBMC · min</b><span>Confirma formalmente a violação no harness bit-exato. Está no laço de refinamento, não no de tempo real.</span></div>
+</div>
+<div class="cols">
+<div class="col"><div class="box violet" style="font-size:14.5px"><b>Alvo: P4.</b> P1 e P2 já provadas na Parte I: não são violáveis por seleção de entrada.</div></div>
+<div class="col"><p class="small">Lacuna atacada: [5] e [6] reparam quantização em Python. Nenhum valida se a garantia sobrevive à compilação e ao código embarcado real.</p></div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>09 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Implantação validada em hardware" data-kicker="Parte II · VIII.I e VIII.II" data-part="2" data-t="430" data-dur="45" data-verdict="ok">
+<div class="kicker">Parte II · Implantação e hold-out (VIII.I e VIII.II)</div>
+<h2>Implantação validada em hardware real</h2>
+<div class="body">
+<div class="cols" style="flex:1">
+<div class="col">
+<p style="font-size:15px"><b>Pegada de memória (v1)</b></p>
+<div class="chips">
+<span class="stat"><b>367.272</b> B Flash · 28,0%</span>
+<span class="stat"><b>26.724</b> B RAM · 8,2%</span>
+<span class="stat"><b>1.900</b> / 4.096 B arena</span>
+<span class="stat">sem heap</span>
+</div>
+<p style="font-size:15px"><b>Latência de inferência</b></p>
+<div class="chips">
+<span class="stat"><b>910</b> µs mediana</span>
+<span class="stat"><b>884</b> µs mínimo</span>
+<span class="stat"><b>939</b> µs máximo</span>
+</div>
+<div class="box" style="font-size:14px">Modelo de <b>11.328 bytes</b>, SHA-256 <code>a09bca37…</code>, vinculado ao runtime. Interface serial 115.200 baud: sync <code>0x56</code> + 187 bytes INT8. Orçamento de um batimento a 360 Hz: 2,78 ms — a inferência ocupa <b>um terço</b>.</div>
+</div>
+<div class="col">
+<div class="cv-wrap" style="height:150px"><span class="cv-tag">hold-out · 600 batimentos reais · Δ_rede vs δ</span><span class="cv-read" id="streamRead">—</span><canvas id="c-stream" data-w="560" data-h="150"></canvas></div>
+<div class="chips">
+<span class="stat"><b>600</b> batimentos</span>
+<span class="stat"><b>0</b> violações de P4</span>
+<span class="stat"><b>5,480</b> LSB máx.</span>
+</div>
+<div class="box green" style="font-size:14px"><b>Referência inteira bit-exata:</b> 719 de 719 inferências reproduzidas exatamente — 600 do hold-out, 50 sintéticas, 30 e 39 fisiológicas.</div>
+<p class="small">Nenhuma das 112.200 amostras do hold-out saturou: códigos em [−53, 126], faixa de 2,325 a 7,845 mV. A região inferior do domínio INT8 nunca é exercitada.</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>10 / 15</span></div>
+</section>
+
+<section class="slide" data-title="A fronteira de decisão e o empate" data-kicker="Parte II · VIII.II · P5" data-part="2" data-t="475" data-dur="55">
+<div class="kicker">Parte II · Análise de margem (VIII.II) · P5</div>
+<h2>P4 satisfeita não implica decisão protegida</h2>
+<div class="body">
+<div class="cols" style="flex:1">
+<div class="col" style="flex:.85">
+<div class="cv-wrap" style="flex:1;min-height:210px"><span class="cv-tag">margem de decisão no hold-out · 600 amostras</span><canvas id="c-donut" data-w="420" data-h="230"></canvas></div>
+<div class="box orange" style="font-size:14.5px"><b>14 de 600</b> amostras (2,33%) no conjunto não protegido <b>U</b>: margem ≤ δ.</div>
+</div>
+<div class="col" style="flex:1.15">
+<div class="box" style="font-size:14.5px"><b>Quatro empates exatos em q = 0</b>
+<ul><li>Índices <b>263, 275</b> · rótulo normal · acertos sob <code>q &gt; 0</code></li><li>Índices <b>315, 344</b> · rótulo arritmia · erros sob <code>q &gt; 0</code></li><li>Sob <code>q ≥ 0</code> os papéis se invertem: <b>acurácia idêntica</b>, pacientes diferentes</li></ul></div>
+<div class="formula" style="font-size:13.5px;line-height:1.6">s_out = 1/256 → o limiar 0,5 <span style="color:var(--amber)">coincide com um código da grade</span><br>s_out = 1/255 → o limiar cairia entre códigos, <span style="color:var(--txt-3)">sem empate possível</span></div>
+<div class="box violet" style="font-size:14.5px"><b>P5 — abstenção.</b> Uma decisão emitida exatamente no limiar não deveria ser reportada como veredito confiável. A benignidade observada decorre da <b>convenção de desempate</b>, não de confiança.</div>
+<p class="small">Margem mínima 0,903 LSB · mediana 57,64 LSB. O pior caso de pipeline (índice 261) tem margem de 8,054 LSB — apenas 0,054 acima de δ.</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>11 / 15</span></div>
+</section>
+
+<section class="slide" data-title="P4 formalizada, tolerância justificada" data-kicker="Parte II · Especificação e campanhas" data-part="2" data-t="530" data-dur="50">
+<div class="kicker">Parte II · Especificação congelada e campanhas (VIII.III)</div>
+<h2>P4 formalizada, com tolerância justificada</h2>
+<div class="body">
+<div class="formula">P4:  |f₃₂(dequant(x_q)) − f_INT8(x_q)| ≤ δ,   δ = 8/256 = 0,03125</div>
+<div class="cv-wrap" style="height:142px"><span class="cv-tag">divergência máxima por campanha · escala em LSB da saída</span><span class="cv-read" id="deltaRead">—</span><canvas id="c-delta" data-w="1176" data-h="142"></canvas></div>
+<div class="cols" style="flex:1">
+<div class="col">
+<table style="font-size:14px">
+<tr><th>Campanha</th><th>Máx. (LSB)</th><th>vs δ = 8</th></tr>
+<tr><td>hold-out · Δ_rede</td><td>5,480</td><td class="ok">dentro</td></tr>
+<tr><td>hold-out · Δ_total</td><td>5,690</td><td class="ok">dentro</td></tr>
+<tr><td>fisiológica s/ portador</td><td>3,07</td><td class="ok">dentro</td></tr>
+<tr><td>degrau de 2 mV</td><td>12,08</td><td class="fail">fora</td></tr>
+<tr><td>sintética OOD</td><td>102,23</td><td class="fail">fora</td></tr>
+</table>
+</div>
+<div class="col">
+<ul style="font-size:15px">
+<li><b>Δ_rede</b> — referência sobre a entrada desquantizada: isola o erro da rede</li>
+<li><b>Δ_total</b> — referência sobre mV originais: inclui a perda na entrada</li>
+</ul>
+<div class="box green" style="font-size:14px"><b>Gate de fidelidade.</b> A referência inteira reproduz <b>719/719</b> saídas do dispositivo no artefato v1. As asserções não são vazias.</div>
+<p class="small">Regra oficial de decisão: <b>q &gt; 0</b>, equivalente a p &gt; 0,5 do Keras.</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>12 / 15</span></div>
+</section>
+
+<section class="slide" data-title="O contraexemplo clínico" data-kicker="Parte II · VIII.III · Resultado central" data-part="2" data-t="580" data-dur="60" data-verdict="bad">
+<div class="kicker">Parte II · Campanhas fora da distribuição (VIII.III)</div>
+<h2>O contraexemplo clínico</h2>
+<div class="body">
+<div class="banner"><span class="pulse"></span>DEGRAU DE 2 mV POR MAU CONTATO DE ELETRODO — Δ_rede = 12,08 LSB</div>
+<div class="cols" style="flex:1">
+<div class="col" style="flex:1.25">
+<div class="cv-wrap" style="flex:1;min-height:210px"><span class="cv-tag">violações por campanha · LSB da saída vs. limiar δ</span><span class="cv-read" id="scatRead">—</span><canvas id="c-scatter" data-w="660" data-h="224"></canvas></div>
+</div>
+<div class="col">
+<table style="font-size:13.5px">
+<tr><th>Campanha</th><th>Violaram P4</th></tr>
+<tr><td>50 sintéticos OOD</td><td class="fail"><b>6</b> (12,0%)</td></tr>
+<tr><td>30 fisiológicos s/ portador</td><td class="ok"><b>0</b></td></tr>
+<tr><td>39 fisiológicos c/ portador</td><td class="fail"><b>6</b> · 2 vetores distintos</td></tr>
+<tr><td>saturação total (all_rail)</td><td class="fail">12,97 LSB</td></tr>
+</table>
+<div class="box red" style="font-size:14px"><b>13 das 187</b> amostras no trilho de 7,875 mV. Referência 0,8669 · dispositivo 0,9141 (q = 106). <b>Margem 93,92 LSB: sem troca de classe.</b></div>
+<div class="box" style="font-size:14px"><b>Mecanismo.</b> Drive alto e coerente: códigos em [77,127], drive efetivo 205–255 de 255. Traço: <b>4 saturações genuínas</b> em 32 neurônios (L1) e <b>1</b> em 16 (L2); os demais grampos são o próprio ReLU.</div>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>13 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Confirmação formal e refinamento CEGIS" data-kicker="Parte II · VIII.VII · Anexo A.6–A.8" data-part="2" data-t="640" data-dur="50" data-verdict="ok">
+<div class="kicker">Parte II · CEGIS iteração 1 (VIII.VII · Anexo A.6 a A.8)</div>
+<h2>Confirmação formal e fechamento do ciclo</h2>
+<div class="body">
+<div class="cv-wrap" style="height:132px"><span class="cv-tag">ESBMC · mesma estrutura de harness, mesma entrada concreta x*</span><span class="cv-read" id="memRead">—</span><canvas id="c-mem" data-w="1176" data-h="132"></canvas></div>
+<div class="cols" style="flex:1">
+<div class="col">
+<div class="box red" style="font-size:14px"><b>v1 · VERIFICATION FAILED</b><br>1 de 123 propriedades falhou · d = <b>3092</b> (12,078 LSB) contra limite 2048<br>0,899 s chamada única · 8.327,9 s varredura completa<br><span class="small">P1, P2, 62 overflows, 39 arrays, 17 alinhamentos: todos aprovados no mesmo ponto.</span></div>
+<div class="box green" style="font-size:14px"><b>v2 · VERIFICATION SUCCESSFUL</b><br><b>0 de 123</b> propriedades falhas · d = <b>276</b> (1,078 LSB)<br>1.638,1 s acumulado · 13,318 s por propriedade</div>
+</div>
+<div class="col">
+<div class="box" style="font-size:14px"><b>Refinamento.</b> x* adicionado à calibração: <b>100 → 101</b> amostras. Escalas de ativação alargadas ×1,248 e ×1,209. Entrada e saída inalteradas. Flash <b>+80 bytes</b>, RAM igual.</div>
+<table style="font-size:13.5px">
+<tr><th>Critério</th><th>v1</th><th>v2</th></tr>
+<tr><td>C1 · Δ em x*</td><td class="fail">12,079</td><td class="ok"><b>1,079</b></td></tr>
+<tr><td>C2 · hold-out máx.</td><td>5,480</td><td class="ok"><b>4,795</b></td></tr>
+<tr><td>C3 · acurácia</td><td>467/600</td><td class="ok"><b>466/600</b></td></tr>
+</table>
+<p class="small">A perda de 1 ponto é o efeito dos empates removidos: −2 acertos, +1 acerto.</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>14 / 15</span></div>
+</section>
+
+<section class="slide" data-title="Contribuições e próximos passos" data-kicker="Conclusão" data-part="2" data-t="690" data-dur="30">
+<div class="kicker">Conclusão</div>
+<h2>Contribuições e próximos passos</h2>
+<div class="body">
+<div class="cols" style="flex:1">
+<div class="col">
+<div class="box green" style="font-size:14.5px"><b>Parte I.</b> Verificação monolítica intratável, com evidência quantitativa. Decomposição por neurônio e certificado analítico tornam <b>P1 e P2 demonstráveis</b> — 24 propriedades na saída, 23 × 16 na camada 2, sob INT8 completo.</div>
+<div class="box green" style="font-size:14.5px"><b>Parte II.</b> Contraexemplo clínico interpretável, confirmado formalmente (122/123 no v1). <b>Ciclo CEGIS fechado</b>: 12,08 → 1,08 LSB, zero violações no hold-out, e <b>VERIFICATION SUCCESSFUL em 123/123</b> no v2.</div>
+<div class="box orange" style="font-size:14px"><b>Limitações declaradas.</b> Referência inteira 601/602 no v2 — empate de arredondamento no holdout[392]; semânticas A e B indistinguíveis após 1.008.000 vetores; P3 fora de escopo.</div>
+</div>
+<div class="col">
+<p style="font-size:15px"><b>Protocolo remanescente</b></p>
+<div class="next">
+<div>Resolver a semântica de arredondamento em empates negativos e restaurar bit-exatidão em 1.321/1.321.</div>
+<div>Estender a verificação ao código C do próprio runtime TFLite Micro, não só ao harness funcional.</div>
+<div>Tratar P3 (robustez local), hoje fora do escopo executado.</div>
+</div>
+<div class="thanks" style="margin-top:auto">Obrigado. Perguntas?</div>
+<p class="small">Jose Wilson Aguiar Júnior · Evandro Salvador Marinho da Silva — UFAM</p>
+</div>
+</div>
+</div>
+<div class="foot"><span>TinyML-Verify · UFAM</span><span class="fp"></span><span>15 / 15</span></div>
+</section>
+
+</div>
+</div>
+<footer class="statusbar">
+<div class="nav">
+<button class="nbtn" id="navPrev"><svg viewBox="0 0 24 24"><path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+<button class="nbtn" id="navNext"><svg viewBox="0 0 24 24"><path d="M8.6 16.6L10 18l6-6-6-6-1.4 1.4L13.2 12z"/></svg></button>
+</div>
+<div class="scrub" id="scrub"></div>
+<div class="stitle" id="sTitle">—</div>
+<div class="keys"><span><kbd>←</kbd><kbd>→</kbd> navegar</span><span><kbd>O</kbd> grade</span><span><kbd>N</kbd> roteiro</span><span><kbd>F</kbd> tela</span></div>
+</footer>
+</div>
+<div class="overview" id="overview">
+<div class="ovhead"><h3>Visão geral · 15 slides</h3><span class="part-pill">Parte I 06:30 · Parte II 05:30</span><div class="spacer" style="flex:1"></div><button class="tool" id="ovClose">Fechar <kbd style="font-family:var(--mono)">Esc</kbd></button></div>
+<div class="ovgrid" id="ovGrid"></div>
+</div>
+<div class="notes" id="notes">
+<header><b>Roteiro</b><span class="tt" id="nTime">00:00 → 00:30</span>
+<button class="tbtn" id="nCopy" title="Copiar roteiro"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/></svg></button>
+<button class="tbtn" id="nClose" title="Fechar"><svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+</header>
+<div class="nbody" id="nBody"></div>
+</div>
+<div class="toast" id="toast"><span class="d"></span><span id="toastMsg"></span></div>
+<script>
+"use strict";
+/* ══════════ DADOS DO ARTIGO v16 E ANEXO A ══════════ */
+const VCC=[{k:2,a:104,b:112,ta:.436,tb:.530},{k:3,a:197,b:209,ta:1.132,tb:1.144},
+{k:4,a:318,b:334,ta:2.533,tb:2.919},{k:5,a:467,b:487,ta:9.162,tb:15.053},
+{k:6,a:644,b:668,ta:null,tb:null}];
+const INT32MAX=2147483647;
+/* certificado: genérico (16.384) e aritmética implantada (127×255) */
+const CERT=[{n:"Camada 1",gen:3065471,imp:6057658,pg:.14,pi:.282},
+{n:"Camada 2",gen:524973,imp:1037005,pg:.02,pi:.048},
+{n:"Saída",gen:262603,imp:518619,pg:.01,pi:.024}];
+/* divergência máxima por campanha (LSB) — VIII.II e VIII.III */
+const DELTA=[{n:"hold-out Δ_rede",v:5.480,c:"green"},{n:"hold-out Δ_total",v:5.690,c:"green"},
+{n:"fisiol. s/ portador",v:3.07,c:"green"},{n:"degrau 2 mV",v:12.08,c:"amber"},
+{n:"sintética OOD",v:102.23,c:"red"}];
+/* ESBMC: v1 FAILED vs v2 SUCCESSFUL — Anexo A.6 e A.8 */
+const ESBMC=[{n:"v1 · decisão (1ª violação)",s:0.899,t:"0,899 s",st:"bad",d:3092},
+{n:"v1 · varredura completa",s:1856.206,t:"1.856,2 s",st:"bad",d:3092},
+{n:"v2 · varredura completa",s:1638.094,t:"1.638,1 s",st:"ok",d:276}];
+/* violações por campanha — VIII.III */
+const CAMP=[{n:"sintética OOD",tot:50,vio:6,max:102.23,c:"red"},
+{n:"fisiol. s/ portador",tot:30,vio:0,max:3.07,c:"green"},
+{n:"fisiol. c/ portador",tot:39,vio:6,max:12.08,c:"amber"}];
+const TENSORS=[
+{n:"sequential/dense_1/MatMul",s:"[32 187]",d:"INT8",cls:"hit"},
+{n:"sequential/dense_1/BiasAdd/ReadVariableOp",s:"[32]",d:"INT32",cls:""},
+{n:"sequential/dense_2/MatMul",s:"[16 32]",d:"INT8",cls:"hit"},
+{n:"sequential/dense_2/BiasAdd/ReadVariableOp",s:"[16]",d:"INT32",cls:""},
+{n:"sequential/output/MatMul",s:"[1 16]",d:"INT8",cls:"hit"},
+{n:"sequential/output/BiasAdd/ReadVariableOp",s:"[1]",d:"INT32",cls:"amb"},
+{n:"arith.constant",s:"[1]",d:"INT32",cls:"amb"},
+{n:"arith.constant1",s:"[1]",d:"INT32",cls:"amb"},
+{n:"serving_default_keras_tensor:0",s:"[1 187]",d:"INT8",cls:""},
+{n:"sequential/flatten/Reshape",s:"[1 187]",d:"INT8",cls:""},
+{n:"sequential/dense_1/Relu",s:"[1 32]",d:"INT8",cls:""},
+{n:"sequential/dense_2/Relu",s:"[1 16]",d:"INT8",cls:""}];
+const NOTES=[
+`Boa tarde. O TensorFlow Lite Micro colocou redes neurais dentro de microcontroladores. Só que, para caber, a rede precisa ser comprimida para 8 bits. E é aí que mora o problema.
+Essa compressão muda os números de um jeito que teste nenhum pega. A gente mede acurácia, vê setenta e oito por cento, e fica tranquilo.
+Mas o TFLite Micro só executa e devolve um resultado. Ele não garante nada. Nosso trabalho é sobre isso: como obter garantia matemática, e não só empírica.`,
+`Quando fomos à literatura, encontramos quatro comunidades trabalhando quase sem se falar.
+Quem implanta TinyML se preocupa com eficiência. Quem verifica redes, com Reluplex e beta-CROWN, trabalha em ponto flutuante. Quem verifica software embarcado, com ESBMC, verifica C de verdade, mas não escala para grafos neurais. E quem repara quantização faz isso em Python.
+<em>[pausa]</em> Cada grupo resolve um pedaço. Nós juntamos os quatro — e fomos além: fechamos o ciclo de correção com evidência formal.`,
+`O setup foi desenhado para a prova ser possível. MIT-BIH, janelas de 187 amostras, meio segundo de batimento. Três mil amostras de propósito. Rede pequena: 187, 32, 16, 1, seis mil quinhentos e sessenta e um parâmetros.
+<em>[aponta a tabela]</em> O float32 acerta quatrocentos e sessenta e cinco de seiscentos, setenta e sete e meio por cento. O INT8 no chip acerta quatrocentos e sessenta e sete. A quantização não degradou.
+Mas guarDEM o número cem, da calibração. Ele volta. E o aviso: acurácia preservada não é garantia de segurança.`,
+`Agora uma história que virou contribuição. Fomos extrair os pesos e o arquivo veio vazio. Ou com um vetor de bias no lugar de uma matriz de pesos.
+A tentação era melhorar a heurística de busca. Não fizemos isso. Escrevemos um script para olhar o modelo por dentro.
+<em>[pausa]</em> O compilador tinha renomeado tudo. E tem mais: três tensores diferentes com o mesmo formato e o mesmo tipo. Forma e tipo não bastam. Trocamos suposição por contrato estrutural.`,
+`Com o modelo em C, submetemos a rede inteira ao ESBMC.
+<em>[aponta o gráfico]</em> Em k igual a dois, cento e quatro condições. Em k igual a seis, seiscentas e quarenta e quatro. O tempo vai a quinze segundos e estoura o limite.
+Desenrolar tudo de uma vez: cento e duas mil condições. O Bitwuzla não resolveu em dez minutos. O Boolector derrubou a memória.
+<em>[pausa]</em> Isso não é bug nosso. O gargalo saiu da modelagem e foi para a capacidade do solver.`,
+`Então quebramos o problema. Primeiro veio um achado: as ativações intermediárias do modelo real são oito bits. Nosso harness propagava trinta e dois. Estávamos verificando um modelo mais gordo que o real.
+Corrigido isso, fatiamos por camada. A saída caiu na hora: vinte e quatro propriedades em três segundos. A camada dois travou. Fatiamos por neurônio: dezesseis de dezesseis, trezentas e sessenta e oito provas.
+<em>[pausa]</em> A camada um não fechou. Cada neurônio ainda olha cento e oitenta e sete variáveis simbólicas.`,
+`E aqui está a parte que eu mais gosto. Se o limite é dedutível, por que pagar o preço de um solver?
+No limite genérico, cento e vinte e oito vezes cento e vinte e oito: dezesseis mil trezentos e oitenta e quatro. Mas o que roda de verdade é o peso vezes a entrada menos o zero-point, e aí o produto chega a trinta e dois mil trezentos e oitenta e cinco.
+<em>[aponta a barra]</em> Vezes cento e oitenta e sete termos, mais o maior bias: seis milhões, cinquenta e sete mil, seiscentos e cinquenta e oito. Zero vírgula duzentos e oitenta e dois por cento do limite. Folga de trezentas e cinquenta e quatro vezes. Overflow é impossível. Por dedução.`,
+`Fechando a primeira parte: P1 e P2 provadas. A rede não estoura memória e não sai da faixa, para qualquer entrada de oito bits.
+Sobre P2, um detalhe: a tabela de consulta da sigmoid emite cento e cinquenta e um códigos distintos. O alcance efetivo vai de zero vírgula zero dezenove a zero vírgula novecentos e noventa e seis. Estritamente dentro de zero a um.
+<em>[pausa]</em> Mas nada aqui diz se o número calculado ainda faz sentido. Estrutura segura não é semântica fiel. Para isso precisamos de outra propriedade, e do hardware no laço.`,
+`Segunda parte. O ponto cego da literatura é este: as ferramentas de reparo trabalham no arquivo Python. Elas assumem que o chip vai se comportar igual ao script.
+<em>[pausa]</em> Só que entre o script e o chip tem um compilador C, tem registrador de largura finita, tem biblioteca de kernel. Nossa pergunta foi: essa suposição se sustenta?
+Três escalas de tempo: o chip em microssegundos, o PC em segundos, o ESBMC em minutos. O verificador entra no laço de refinamento, não no de tempo real.`,
+`Montamos a bancada e medimos. Trezentos e sessenta e sete mil bytes de Flash, vinte e oito por cento da partição. Vinte e seis mil de RAM. Arena de quatro mil e noventa e seis bytes, dos quais mil e novecentos usados.
+A inferência leva novecentos e dez microssegundos de mediana. O orçamento de um batimento a trezentos e sessenta hertz é dois vírgula setenta e oito milissegundos — ocupamos um terço.
+<em>[aponta]</em> Nos seiscentos batimentos reais, zero violações. Máximo de cinco vírgula quatro oito LSB contra tolerância de oito. E a referência inteira reproduziu setecentas e dezenove de setecentas e dezenove inferências.`,
+`Mas P4 satisfeita não significa decisão protegida.
+Catorze das seiscentos amostras estão no conjunto não protegido: margem menor que a tolerância. E quatro delas caem exatamente no empate, código zero, probabilidade meio.
+<em>[pausa]</em> Duas são acertos, duas são erros, sob a convenção maior que zero. Se invertermos a convenção, os papéis se trocam e a acurácia fica idêntica. Ou seja: a convenção é neutra na métrica e decisiva em quais pacientes estão certos.
+Isso motiva P5: decisão no limiar deveria ser sinalizada, não reportada como confiável.`,
+`Antes de verificar, congelamos o contrato. Tolerância de oito unidades, zero vírgula zero três um dois cinco em probabilidade. Não é chute: o maior desvio real foi cinco vírgula quatro oito.
+Distinguimos duas métricas: a rede, que isola o erro aritmético, e a total, que inclui a perda na quantização da entrada.
+<em>[pausa]</em> E tem um gate: a referência inteira tem que reproduzir as saídas documentadas. Reproduziu, nas setecentas e dezenove.
+Aí vieram as campanhas fora da distribuição. Sintéticos: máximo de cento e dois LSB. Fisiológicos sobre linha de base plana: nenhum violou. O drive baixo não satura.`,
+`O contraexemplo é clinicamente interpretável: degrau de dois milivolts por mau contato de eletrodo, sobre o batimento de menor margem.
+Treze das cento e oitenta e sete amostras no trilho. Referência zero vírgula oito seis sete, dispositivo zero vírgula nove um quatro. Doze vírgula zero oito LSB.
+<em>[pausa]</em> Mas a margem é de noventa e três vírgula noventa e dois LSB: não há troca de classe. A violação é numérica, não decisória.
+E o mecanismo não é ausência de cobertura: é drive alto e coerente. Segmentos de cento e quarenta amostras no trilho não violam; o degrau na janela inteira, sim.`,
+`Submetemos o contraexemplo ao ESBMC. Um harness bit-exato, sem ponto flutuante, com a entrada concreta embutida.
+<em>[aponta]</em> Versão um: FALHOU. Uma de cento e vinte e três propriedades, exatamente a asserção de P4. Todas as de overflow e memória passaram no mesmo ponto. Independência das propriedades com evidência formal.
+Aí fechamos o ciclo: adicionamos o contraexemplo à calibração, cem para cento e uma amostras, re-quantizamos, re-gravamos.
+Versão dois: SUCESSO. Zero de cento e vinte e três. O desvio caiu de doze para um vírgula zero oito LSB, e o hold-out melhorou.
+<em>[pausa]</em> Mesmo harness, mesma entrada. Só os parâmetros mudaram. A violação era dos parâmetros, não da modelagem.`,
+`Em resumo: a verificação monolítica é intratável, e mostramos isso com números. A decomposição com certificados torna P1 e P2 demonstráveis. Encontramos um contraexemplo clínico, confirmamos formalmente, e fechamos o ciclo de correção — no silício e no domínio simbólico.
+Ficam três itens: resolver a semântica de arredondamento em empates, estender a verificação ao próprio runtime, e tratar a robustez local.
+Obrigado.`];
+const S={slide:0,motion:.7,glow:.6,gain:1,rate:72,scale:"linear",k:6,
+grid:true,theme:"console",sound:true,notes:false,seed:20261202,
+timer:{run:false,el:0},overview:false};
+if(matchMedia("(prefers-reduced-motion:reduce)").matches){S.motion=.2;}
+const _noop=()=>document.createElement("i");
+const $=s=>document.querySelector(s)||_noop(), $$=s=>[...document.querySelectorAll(s)];
+const slides=$$(".slide"), N=slides.length;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>n.toLocaleString("pt-BR");
+const dec=(n,d)=>n.toFixed(d).replace(".",",");
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function P(){const p=S.theme==="paper";
+return{bg:p?"#ffffff":"#080f1e",bg2:p?"#f4f7fb":"#0c1729",grid:p?"#dde5ef":"#16273f",
+line:p?"#c9d5e4":"#1d3355",txt:p?"#10203a":"#e9f0fb",txt2:p?"#3d5474":"#a9bdd8",txt3:p?"#6b819e":"#6f88a8",
+cyan:p?"#0e7490":"#22d3ee",green:p?"#1b7a3d":"#3ddc84",red:p?"#c0392b":"#ff4d6d",
+amber:p?"#a86200":"#ffb020",violet:p?"#6d47d9":"#a78bfa",magenta:p?"#c2185b":"#f472b6",lime:p?"#5c7a00":"#c3f53c"};}
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
+if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function blip(f,d,type,g,slide){if(!S.sound)return;const c=ac();if(!c)return;
+const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,c.currentTime);
+if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+d);
+v.gain.setValueAtTime(0,c.currentTime);v.gain.linearRampToValueAtTime(g||.045,c.currentTime+.008);
+v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);
+o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+d+.02);}
+const sfx={nav:()=>blip(760,.055,"triangle",.03,980),
+ok:()=>{blip(660,.09,"sine",.04);setTimeout(()=>blip(990,.13,"sine",.035),70);},
+bad:()=>blip(190,.20,"sawtooth",.035,110),warn:()=>blip(420,.14,"triangle",.03,330),
+tick:()=>blip(1180,.03,"square",.018)};
+let tT=null;
+function toast(m){$("#toastMsg").textContent=m;$("#toast").classList.add("show");
+clearTimeout(tT);tT=setTimeout(()=>$("#toast").classList.remove("show"),2100);}
+function ecg(t){const g=(c,w,a)=>a*Math.exp(-Math.pow((t-c)/w,2));
+return g(.16,.026,.13)+g(.36,.008,-.16)+g(.395,.0105,1)+g(.432,.011,-.28)+g(.63,.045,.26);}
+const CH={};
+function reg(id,draw){const el=document.getElementById(id);if(!el)return;
+CH[id]={el,draw,w:+el.dataset.w,h:+el.dataset.h,ctx:el.getContext("2d")};}
+function sizeCanvas(c,dpr){const r=c.el.getBoundingClientRect();
+const w=r.width||c.w,h=r.height||c.h;const d=Math.min(dpr||window.devicePixelRatio||1,2);
+const W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
+if(c.el.width!==W||c.el.height!==H){c.el.width=W;c.el.height=H;}
+c.px=w;c.py=h;c.dpr=d;}
+function paint(c,t,force){if(!c||!c.ctx)return;
+if(!force){const r=c.el.getBoundingClientRect();if(r.width<2||r.height<2)return;}
+sizeCanvas(c);const x=c.ctx;x.setTransform(c.dpr,0,0,c.dpr,0,0);
+x.clearRect(0,0,c.px,c.py);c.draw(x,c.px,c.py,t);}
+function gridBg(x,w,h,step){if(!S.grid)return;const p=P();
+x.strokeStyle=p.grid;x.lineWidth=1;x.globalAlpha=.75;
+for(let i=step;i<w;i+=step){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,h);x.stroke();}
+for(let j=step;j<h;j+=step){x.beginPath();x.moveTo(0,j+.5);x.lineTo(w,j+.5);x.stroke();}
+x.globalAlpha=1;}
+function glow(x,c,b){if(S.glow<=0)return;x.shadowColor=c;x.shadowBlur=b*S.glow;}
+function noglow(x){x.shadowBlur=0;x.shadowColor="transparent";}
+function label(x,s,px,py,col,size,align,mono){
+x.fillStyle=col;x.font=(mono===false?"":"600 ")+(size||11)+"px "+(mono===false?'"Segoe UI",Arial,sans-serif':'Consolas,monospace');
+x.textAlign=align||"left";x.textBaseline="middle";x.fillText(s,px,py);}
+reg("c-ecg",(x,w,h,t)=>{const p=P();gridBg(x,w,h,26);
+const mid=h*.56,amp=h*.34*S.gain;const beats=3.4,speed=(S.rate/72)*.30*(.25+S.motion);
+const off=(t*speed)%1;const wx=w*.30,ww=w*.40;
+x.fillStyle=p.cyan;x.globalAlpha=.055;x.fillRect(wx,0,ww,h);x.globalAlpha=1;
+x.strokeStyle=p.cyan;x.globalAlpha=.35;x.setLineDash([4,4]);
+x.beginPath();x.moveTo(wx,0);x.lineTo(wx,h);x.moveTo(wx+ww,0);x.lineTo(wx+ww,h);x.stroke();
+x.setLineDash([]);x.globalAlpha=1;x.beginPath();
+for(let i=0;i<=w;i+=1.4){const u=(i/w*beats+off)%1;const y=mid-ecg(u)*amp;i===0?x.moveTo(i,y):x.lineTo(i,y);}
+x.strokeStyle=p.cyan;x.lineWidth=2.1;x.lineJoin="round";glow(x,p.cyan,14);x.stroke();noglow(x);
+for(let b=0;b<beats+1;b++){const u=(0.395-off+b)/beats;const px=u*w;if(px<0||px>w)continue;
+x.fillStyle=p.magenta;glow(x,p.magenta,10);x.beginPath();x.arc(px,mid-amp,3.4,0,7);x.fill();noglow(x);
+x.strokeStyle=p.magenta;x.globalAlpha=.30;x.lineWidth=1;
+x.beginPath();x.moveTo(px,mid-amp);x.lineTo(px,h-14);x.stroke();x.globalAlpha=1;
+label(x,"R",px,h-7,p.magenta,10,"center");}
+x.strokeStyle=p.line;x.lineWidth=1;x.globalAlpha=.7;
+x.beginPath();x.moveTo(0,mid);x.lineTo(w,mid);x.stroke();x.globalAlpha=1;
+label(x,"0,52 s · 187 amostras",wx+ww/2,h-7,p.txt3,10,"center");
+const rd=document.getElementById("ecgRead");
+if(rd)rd.innerHTML=S.rate+" bpm · 360 Hz<br>faixa 2,325–7,845 mV";});
+reg("c-window",(x,w,h,t)=>{const p=P();gridBg(x,w,h,20);
+const mid=h*.58,amp=h*.36*S.gain;x.beginPath();
+for(let i=0;i<=w;i+=1.2){const u=i/w;const y=mid-ecg(u)*amp;i===0?x.moveTo(i,y):x.lineTo(i,y);}
+x.strokeStyle=p.cyan;x.lineWidth=1.9;glow(x,p.cyan,10);x.stroke();noglow(x);
+const rx=w*.395;x.strokeStyle=p.magenta;x.setLineDash([3,3]);x.lineWidth=1;
+x.beginPath();x.moveTo(rx,6);x.lineTo(rx,h-16);x.stroke();x.setLineDash([]);
+label(x,"i",rx,8,p.magenta,10,"center");
+x.strokeStyle=p.txt3;x.lineWidth=1;x.beginPath();x.moveTo(4,h-11);x.lineTo(w-4,h-11);x.stroke();
+label(x,"i − 93",6,h-5,p.txt3,9.5,"left");label(x,"i + 93",w-6,h-5,p.txt3,9.5,"right");
+const pulse=(t*(.3+S.motion))%1;const px=pulse*w;
+x.fillStyle=p.lime;x.globalAlpha=.55;glow(x,p.lime,10);
+x.beginPath();x.arc(px,mid-ecg(pulse)*amp,2.6,0,7);x.fill();noglow(x);x.globalAlpha=1;});
+reg("c-net",(x,w,h,t)=>{const p=P();gridBg(x,w,h,24);
+const layers=[{n:14,label:"187",c:p.cyan},{n:11,label:"32",c:p.violet},{n:7,label:"16",c:p.magenta},{n:1,label:"1",c:p.green}];
+const pad=34,usable=w-pad*2;const xs=layers.map((_,i)=>pad+usable*(i/(layers.length-1)));
+const pos=layers.map(L=>{const arr=[];const sp=Math.min(14,(h-42)/Math.max(L.n-1,1));const tot=(L.n-1)*sp;
+for(let j=0;j<L.n;j++)arr.push({x:0,y:h/2-tot/2+j*sp});return arr;});
+pos.forEach((arr,i)=>arr.forEach(n=>n.x=xs[i]));
+x.lineWidth=.6;
+for(let i=0;i<pos.length-1;i++)for(const a of pos[i])for(const b of pos[i+1]){
+x.strokeStyle=p.line;x.globalAlpha=.30;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
+x.globalAlpha=1;
+const ph=(t*(.34+S.motion*.8))%3;const seg=Math.floor(ph),fr=ph-seg;
+if(seg<pos.length-1)for(const a of pos[seg]){
+const b=pos[seg+1][Math.floor((a.y/h)*pos[seg+1].length)%pos[seg+1].length];
+const cx=a.x+(b.x-a.x)*fr,cy=a.y+(b.y-a.y)*fr;
+x.fillStyle=p.lime;x.globalAlpha=.85;glow(x,p.lime,9);
+x.beginPath();x.arc(cx,cy,1.9,0,7);x.fill();noglow(x);}
+x.globalAlpha=1;
+pos.forEach((arr,i)=>{arr.forEach(n=>{x.fillStyle=layers[i].c;glow(x,layers[i].c,8);
+x.beginPath();x.arc(n.x,n.y,i===3?5:3.1,0,7);x.fill();noglow(x);});
+label(x,layers[i].label,xs[i],h-9,layers[i].c,11,"center");});
+label(x,"ReLU",xs[1],14,p.txt3,9.5,"center");label(x,"ReLU",xs[2],14,p.txt3,9.5,"center");
+label(x,"σ",xs[3],14,p.txt3,11,"center");});
+reg("c-vcc",(x,w,h,t)=>{const p=P();gridBg(x,w,h,30);
+const L=46,R=14,T=26,B=34,pw=w-L-R,ph=h-T-B;const maxV=700,logS=S.scale==="log";
+const yv=v=>{if(!logS)return T+ph-(v/maxV)*ph;
+const lo=Math.log10(80),hi=Math.log10(760);
+return T+ph-((Math.log10(Math.max(v,80))-lo)/(hi-lo))*ph;};
+const xk=i=>L+pw*(i/(VCC.length-1));
+x.strokeStyle=p.line;x.lineWidth=1;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+(logS?[100,200,400,700]:[0,175,350,525,700]).forEach(v=>{const y=yv(v);
+x.strokeStyle=p.grid;x.globalAlpha=.8;x.beginPath();x.moveTo(L,y);x.lineTo(L+pw,y);x.stroke();x.globalAlpha=1;
+label(x,String(v),L-7,y,p.txt3,9.5,"right");});
+const toX=xk(4);x.fillStyle=p.red;x.globalAlpha=.07;x.fillRect(toX-pw*.10,T,pw*.20,ph);x.globalAlpha=1;
+const grow=clamp((t*(.5+S.motion))%6,0,1);const rev=S.motion<.05?1:clamp(grow*1.6,0,1);
+const series=[{key:"a",c:p.cyan,n:"irrestrita"},{key:"b",c:p.violet,n:"|x| ≤ 64"}];
+series.forEach(s=>{x.beginPath();
+VCC.forEach((d,i)=>{const px=xk(i),py=yv(d[s.key]);i===0?x.moveTo(px,py):x.lineTo(px,py);});
+x.strokeStyle=s.c;x.lineWidth=2.2;x.lineJoin="round";
+x.globalAlpha=.35+.65*rev;glow(x,s.c,11);x.stroke();noglow(x);x.globalAlpha=1;
+VCC.forEach((d,i)=>{const px=xk(i),py=yv(d[s.key]);const isK=d.k===S.k;
+x.fillStyle=s.c;glow(x,s.c,isK?14:6);x.beginPath();x.arc(px,py,isK?5.2:3.2,0,7);x.fill();noglow(x);
+if(isK){x.strokeStyle=s.c;x.lineWidth=1;x.globalAlpha=.5;
+x.beginPath();x.arc(px,py,9+Math.sin(t*3)*1.6,0,7);x.stroke();x.globalAlpha=1;}});});
+x.strokeStyle=p.red;x.lineWidth=1.6;x.setLineDash([5,4]);
+x.beginPath();x.moveTo(toX,T);x.lineTo(toX,T+ph);x.stroke();x.setLineDash([]);
+label(x,"TIMEOUT 120 s",toX,T-11,p.red,10.5,"center");
+VCC.forEach((d,i)=>label(x,"k="+d.k,xk(i),T+ph+15,d.k===S.k?p.txt:p.txt3,10.5,"center"));
+series.forEach((s,i)=>{const lx=L+8+i*118;
+x.fillStyle=s.c;x.beginPath();x.arc(lx,T-11,3.4,0,7);x.fill();
+label(x,s.n,lx+8,T-11,p.txt2,10,"left");});
+const d=VCC.find(v=>v.k===S.k);const rd=document.getElementById("vccRead");
+if(rd)rd.innerHTML="k = "+d.k+"<br>"+(d.ta===null?'<span style="color:'+p.red+'">TIMEOUT</span>':dec(d.ta,3)+" s / "+dec(d.tb,3)+" s")+"<br>"+d.a+" / "+d.b+" VCCs";});
+reg("c-cert",(x,w,h,t)=>{const p=P();gridBg(x,w,h,32);
+const L=96,R=130,T=22,B=24,pw=w-L-R;const rh=(h-T-B)/CERT.length;
+CERT.forEach((c,i)=>{const y=T+i*rh+rh*.18,bh=rh*.46;
+x.fillStyle=p.bg2;x.strokeStyle=p.line;x.lineWidth=1;
+x.beginPath();x.roundRect(L,y,pw,bh,5);x.fill();x.stroke();
+const fw=Math.max(3.5,pw*(c.imp/INT32MAX));
+const g=x.createLinearGradient(L,0,L+fw+30,0);g.addColorStop(0,p.green);g.addColorStop(1,p.lime);
+x.fillStyle=g;glow(x,p.green,12);x.beginPath();x.roundRect(L,y,fw,bh,3);x.fill();noglow(x);
+const pu=.5+.5*Math.sin(t*2.2+i);
+x.strokeStyle=p.green;x.globalAlpha=.20+.28*pu*S.motion;x.lineWidth=1.4;
+x.beginPath();x.roundRect(L-2,y-2,fw+4,bh+4,4);x.stroke();x.globalAlpha=1;
+label(x,c.n,L-10,y+bh/2,p.txt,12.5,"right",false);
+label(x,fmt(c.imp),L+fw+11,y+bh/2,p.green,12,"left");
+label(x,dec(c.pi,3)+"%",w-R+70,y+bh/2,p.txt2,12,"right");});
+x.strokeStyle=p.line;x.lineWidth=1;x.beginPath();x.moveTo(L,h-B+4);x.lineTo(L+pw,h-B+4);x.stroke();
+label(x,"0",L,h-B+13,p.txt3,9.5,"center");
+label(x,"INT32_MAX = 2.147.483.647",L+pw,h-B+13,p.txt3,9.5,"right");
+label(x,"folga de 354× na camada 1",L+pw/2,h-B+13,p.green,10,"center");
+const rd=document.getElementById("certRead");
+if(rd)rd.innerHTML='aritmética implantada<br><b style="color:'+p.green+'">6.057.658 · 0,282%</b>';});
+reg("c-pipe",(x,w,h,t)=>{const p=P();gridBg(x,w,h,28);
+const nodes=[{x:w*.17,n:"ESP32",s:"INT8 · TFLite Micro",c:p.cyan,ms:"910 µs"},
+{x:w*.50,n:"PC / Python",s:"oráculo float32",c:p.violet,ms:"~ segundos"},
+{x:w*.83,n:"ESBMC 8.5.0",s:"harness bit-exato",c:p.amber,ms:"~ minutos"}];
+const cy=h*.50,bw=Math.min(210,w*.22),bh=76;
+x.strokeStyle=p.line;x.lineWidth=2;
+x.beginPath();x.moveTo(nodes[0].x+bw/2,cy);x.lineTo(nodes[1].x-bw/2,cy);
+x.moveTo(nodes[1].x+bw/2,cy);x.lineTo(nodes[2].x-bw/2,cy);x.stroke();
+const spd=.30+S.motion*.75;
+for(let s=0;s<2;s++){const a=nodes[s].x+bw/2,b=nodes[s+1].x-bw/2;
+for(let k2=0;k2<4;k2++){const u=((t*spd+k2*.25+s*.12)%1);const px=a+(b-a)*u;
+const col=s===0?p.cyan:p.violet;x.fillStyle=col;glow(x,col,10);x.globalAlpha=.9;
+x.beginPath();x.roundRect(px-5,cy-3.5,10,7,3);x.fill();noglow(x);x.globalAlpha=1;}
+for(let k2=0;k2<2;k2++){const u=((t*spd*.6+k2*.5)%1);const px=b-(b-a)*u;
+x.fillStyle=p.green;x.globalAlpha=.55;glow(x,p.green,7);
+x.beginPath();x.arc(px,cy+18,2.6,0,7);x.fill();noglow(x);x.globalAlpha=1;}
+label(x,s===0?"vetor 187 × INT8":"x* concreto",(a+b)/2,cy-24,p.txt3,10,"center");
+label(x,s===0?"saída + latência":"veredito",(a+b)/2,cy+30,p.green,9.5,"center");}
+nodes.forEach(nd=>{x.fillStyle=p.bg2;x.strokeStyle=nd.c;x.lineWidth=1.6;glow(x,nd.c,10);
+x.beginPath();x.roundRect(nd.x-bw/2,cy-bh/2,bw,bh,11);x.fill();x.stroke();noglow(x);
+label(x,nd.n,nd.x,cy-19,nd.c,15,"center",false);
+label(x,nd.s,nd.x,cy+1,p.txt2,10.5,"center");
+label(x,nd.ms,nd.x,cy+20,p.txt3,10,"center");});
+label(x,"laço de tempo real",nodes[0].x,h-14,p.cyan,10,"center");
+label(x,"laço de refinamento CEGIS",(nodes[1].x+nodes[2].x)/2,h-14,p.amber,10,"center");
+x.strokeStyle=p.amber;x.globalAlpha=.35;x.setLineDash([4,4]);x.lineWidth=1;
+x.beginPath();x.moveTo(nodes[1].x-bw/2-10,h-24);x.lineTo(nodes[2].x+bw/2+10,h-24);x.stroke();
+x.setLineDash([]);x.globalAlpha=1;
+const rd=document.getElementById("pipeRead");
+if(rd)rd.innerHTML="719/719 bit-exato (v1)<br>601/602 (v2)";});
+reg("c-stream",(x,w,h,t)=>{const p=P();gridBg(x,w,h,22);
+const L=44,R=14,T=22,B=26,pw=w-L-R,ph=h-T-B;
+const max=8;const yv=v=>T+ph-(v/max)*ph;
+const head=Math.floor((t*(.4+S.motion))%40);
+x.fillStyle=p.green;x.globalAlpha=.08;x.fillRect(L,yv(8),pw,T+ph-yv(8));x.globalAlpha=1;
+x.strokeStyle=p.green;x.lineWidth=1.6;x.setLineDash([5,4]);glow(x,p.green,8);
+x.beginPath();x.moveTo(L,yv(8));x.lineTo(L+pw,yv(8));x.stroke();noglow(x);x.setLineDash([]);
+label(x,"δ = 8",L+pw-4,yv(8)-9,p.green,9.5,"right");
+const rr=rng(S.seed);const n=60;
+for(let i=0;i<n;i++){const px=L+4+pw*.95*(i/(n-1));
+const v=.2+Math.pow(rr(),2.4)*5.2;const lit=i<=head*(n/40);
+x.fillStyle=p.cyan;x.globalAlpha=lit?.75:.22;
+if(lit)glow(x,p.cyan,5);
+x.beginPath();x.arc(px,yv(v),2.4,0,7);x.fill();noglow(x);x.globalAlpha=1;}
+label(x,"600 batimentos · todas abaixo de δ",L,h-8,p.cyan,9.5,"left");
+label(x,"máx 5,480",w-R,h-8,p.green,9.5,"right");
+const rd=document.getElementById("streamRead");
+if(rd)rd.innerHTML="0 violações<br>467/600 acertos";});
+reg("c-donut",(x,w,h,t)=>{const p=P();gridBg(x,w,h,26);
+const cx=w/2,cy=h/2+4,R=Math.min(w,h)*.33,lw=R*.34;
+const frac=14/600;const anim=S.motion<.05?1:clamp((t*.6)%5,0,1);
+const a0=-Math.PI/2,a1=a0+Math.PI*2*(1-frac)*anim;
+x.lineCap="round";x.strokeStyle=p.bg2;x.lineWidth=lw;
+x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+x.strokeStyle=p.green;x.lineWidth=lw;glow(x,p.green,14);
+x.beginPath();x.arc(cx,cy,R,a0,a1);x.stroke();noglow(x);
+const a2=a0+Math.PI*2*anim;
+x.strokeStyle=p.amber;x.lineWidth=lw;glow(x,p.amber,16);
+x.beginPath();x.arc(cx,cy,R,a1+.03,a2);x.stroke();noglow(x);x.lineCap="butt";
+label(x,"14",cx,cy-11,p.txt,28,"center");
+label(x,"de 600 em U",cx,cy+12,p.txt3,10.5,"center");
+label(x,"2,33%",cx,cy+29,p.amber,12,"center");
+x.fillStyle=p.green;x.beginPath();x.arc(cx-78,h-13,3.4,0,7);x.fill();
+label(x,"protegidas 586",cx-70,h-13,p.txt2,10,"left");
+x.fillStyle=p.amber;x.beginPath();x.arc(cx+26,h-13,3.4,0,7);x.fill();
+label(x,"não protegidas 14",cx+34,h-13,p.amber,10,"left");});
+reg("c-delta",(x,w,h,t)=>{const p=P();gridBg(x,w,h,30);
+const L=132,R=30,T=22,B=26,pw=w-L-R;const max=110;
+const xv=v=>L+pw*(v/max);
+x.fillStyle=p.green;x.globalAlpha=.09;x.fillRect(L,T,xv(8)-L,h-T-B);x.globalAlpha=1;
+x.strokeStyle=p.line;x.lineWidth=1;x.beginPath();x.moveTo(L,h-B);x.lineTo(L+pw,h-B);x.stroke();
+[0,8,20,40,60,80,102].forEach(v=>{const px=xv(v);
+x.strokeStyle=p.grid;x.globalAlpha=.7;x.beginPath();x.moveTo(px,T);x.lineTo(px,h-B);x.stroke();x.globalAlpha=1;
+label(x,String(v),px,h-B+13,v===8?p.green:p.txt3,9.5,"center");});
+x.strokeStyle=p.green;x.lineWidth=2;x.setLineDash([6,4]);glow(x,p.green,10);
+x.beginPath();x.moveTo(xv(8),T-4);x.lineTo(xv(8),h-B);x.stroke();noglow(x);x.setLineDash([]);
+label(x,"δ = 8 LSB",xv(8),T-10,p.green,10.5,"center");
+const rh=(h-T-B)/DELTA.length;
+DELTA.forEach((d,i)=>{const y=T+i*rh+rh*.22,bh=rh*.5;const col=p[d.c];
+const anim=S.motion<.05?1:clamp(((t*.7)%5)-i*.08,0,1);
+const bw=(xv(d.v)-L)*anim;
+const g=x.createLinearGradient(L,0,L+bw,0);g.addColorStop(0,col);g.addColorStop(1,d.c==="red"?p.magenta:col);
+x.fillStyle=g;x.globalAlpha=.85;glow(x,col,9);
+x.beginPath();x.roundRect(L,y,Math.max(2,bw),bh,3);x.fill();noglow(x);x.globalAlpha=1;
+label(x,d.n,L-9,y+bh/2,p.txt2,11,"right",false);
+label(x,dec(d.v,d.v<20?3:2),L+bw+9,y+bh/2,col,11,"left");});
+const rd=document.getElementById("deltaRead");
+if(rd)rd.innerHTML="δ = 0,03125<br>hold-out: 0 violações";});
+reg("c-scatter",(x,w,h,t)=>{const p=P();gridBg(x,w,h,28);
+const L=44,R=14,T=24,B=40,pw=w-L-R,ph=h-T-B;const max=110;
+const yv=v=>T+ph-(v/max)*ph;
+x.fillStyle=p.green;x.globalAlpha=.075;x.fillRect(L,yv(8),pw,T+ph-yv(8));x.globalAlpha=1;
+x.strokeStyle=p.line;x.lineWidth=1;
+x.beginPath();x.moveTo(L,T);x.lineTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+[0,8,20,40,60,80,102].forEach(v=>{const y=yv(v);
+x.strokeStyle=p.grid;x.globalAlpha=.6;x.beginPath();x.moveTo(L,y);x.lineTo(L+pw,y);x.stroke();x.globalAlpha=1;
+label(x,String(v),L-6,y,v===8?p.green:p.txt3,9.5,"right");});
+x.strokeStyle=p.green;x.lineWidth=1.8;x.setLineDash([6,4]);glow(x,p.green,9);
+x.beginPath();x.moveTo(L,yv(8));x.lineTo(L+pw,yv(8));x.stroke();noglow(x);x.setLineDash([]);
+label(x,"δ = 8 LSB",L+pw-4,yv(8)-10,p.green,10,"right");
+const rr=rng(S.seed);const pulse=.5+.5*Math.sin(t*2.4);
+const gw=pw/CAMP.length;
+CAMP.forEach((c2,i)=>{const cx0=L+gw*i+gw/2;
+const n=Math.min(c2.tot,26);
+for(let j=0;j<n;j++){
+const vio=j<c2.vio*(n/c2.tot);
+const px=cx0+(rr()-.5)*gw*.62;
+const v=vio?(c2.max*(.55+rr()*.45)):(rr()*7.4);
+const col=vio?p[c2.c]:p.green;
+x.fillStyle=col;x.globalAlpha=vio?.85:.4;
+if(vio)glow(x,col,8+5*pulse*S.motion);
+x.beginPath();x.arc(px,yv(v),vio?3.6:2.1,0,7);x.fill();noglow(x);x.globalAlpha=1;}
+label(x,c2.n,cx0,T+ph+14,p.txt2,9.5,"center");
+label(x,c2.vio+"/"+c2.tot+" violaram",cx0,T+ph+27,c2.vio?p[c2.c]:p.green,10,"center");});
+label(x,"campanhas fora da distribuição",L+pw/2,h-6,p.txt3,9.5,"center");
+const rd=document.getElementById("scatRead");
+if(rd)rd.innerHTML='degrau 2 mV<br><b style="color:'+p.amber+'">12,08 LSB · sem troca de classe</b>';});
+reg("c-mem",(x,w,h,t)=>{const p=P();gridBg(x,w,h,30);
+const L=190,R=110,T=20,B=24,pw=w-L-R;const max=2000;
+const rh=(h-T-B)/ESBMC.length;
+ESBMC.forEach((m,i)=>{const y=T+i*rh+rh*.18,bh=rh*.5;
+x.fillStyle=p.bg2;x.strokeStyle=p.line;x.lineWidth=1;
+x.beginPath();x.roundRect(L,y,pw,bh,4);x.fill();x.stroke();
+const col=m.st==="ok"?p.green:p.red;
+const anim=S.motion<.05?1:clamp(((t*.8)%5)-i*.08,0,1);
+const bw=Math.max(3,pw*(m.s/max)*anim);
+const g=x.createLinearGradient(L,0,L+bw,0);g.addColorStop(0,col);g.addColorStop(1,m.st==="ok"?p.lime:p.magenta);
+x.fillStyle=g;glow(x,col,10);x.beginPath();x.roundRect(L,y,bw,bh,3);x.fill();noglow(x);
+label(x,m.n,L-10,y+bh/2,p.txt2,11,"right",false);
+label(x,m.t,L+bw+9,y+bh/2,col,11,"left");
+label(x,"d = "+m.d,w-14,y+bh/2,m.st==="ok"?p.green:p.red,11,"right");});
+const rd=document.getElementById("memRead");
+if(rd)rd.innerHTML='v1 <b style="color:'+p.red+'">FAILED</b> 1/123<br>v2 <b style="color:'+p.green+'">SUCCESSFUL</b> 0/123';});
+function buildRail(){const r=$("#rail");r.innerHTML="";
+const l1=document.createElement("div");l1.className="rl";l1.textContent="I";r.appendChild(l1);
+slides.forEach((s,i)=>{if(i===8){const l2=document.createElement("div");l2.className="rl";l2.textContent="II";r.appendChild(l2);}
+const b=document.createElement("button");b.className="dot"+(s.dataset.part==="2"?" p2":"");
+b.textContent=String(i+1).padStart(2,"0");b.title=(i+1)+". "+s.dataset.title;
+const v=s.dataset.verdict;
+if(v){const ic=document.createElement("i");ic.className=v==="ok"?"ok":v==="bad"?"bad":"warn";b.appendChild(ic);}
+b.addEventListener("click",()=>{go(i);sfx.nav();});r.appendChild(b);});}
+function buildScrub(){const s=$("#scrub");s.innerHTML="";
+slides.forEach((sl,i)=>{const b=document.createElement("button");
+if(sl.dataset.part==="2")b.classList.add("p2s");
+b.addEventListener("click",()=>{go(i);sfx.nav();});s.appendChild(b);});}
+function buildFootProgress(){slides.forEach((sl,i)=>{const fp=sl.querySelector(".fp");if(!fp)return;
+fp.innerHTML="";for(let j=0;j<N;j++){const sp=document.createElement("span");if(j<=i)sp.className="a";fp.appendChild(sp);}});}
+function buildTensors(){const c=$("#tensorList");
+TENSORS.forEach(t2=>{const d=document.createElement("div");d.className="tr "+t2.cls;
+d.innerHTML='<span class="nm">'+t2.n+'</span><span>'+t2.s+'</span><span>'+t2.d+'</span>';c.appendChild(d);});
+const more=document.createElement("div");more.className="tr";
+more.innerHTML='<span class="nm" style="color:var(--txt-3)">… 18 tensores no total</span><span></span><span></span>';
+c.appendChild(more);}
+function go(i,silent){const n=clamp(i,0,N-1);
+if(n===S.slide&&slides[n].classList.contains("on"))return;
+S.slide=n;
+slides.forEach((s,j)=>s.classList.toggle("on",j===n));
+$$("#rail .dot").forEach((d,j)=>d.classList.toggle("on",j===n));
+$$("#scrub button").forEach((b,j)=>{b.classList.toggle("on",j===n);b.classList.toggle("done",j<n);});
+$$(".ovcard").forEach((c2,j)=>c2.classList.toggle("on",j===n));
+const sl=slides[n];
+$("#sTitle").textContent=(n+1)+". "+sl.dataset.title;
+const p2=sl.dataset.part==="2";
+$("#partPill").textContent=p2?("PARTE II · "+(n-7)+"/7"):("PARTE I · "+(n+1)+"/8");
+$("#partPill").style.color=p2?"var(--violet)":"var(--cyan)";
+$("#navPrev").disabled=n===0;$("#navNext").disabled=n===N-1;
+const t0=+sl.dataset.t,d=+sl.dataset.dur;
+$("#nTime").textContent=mmss(t0)+" → "+mmss(t0+d);
+$("#nBody").innerHTML=NOTES[n].split("\n").map(p=>"<p>"+p+"</p>").join("");
+requestAnimationFrame(()=>{Object.values(CH).forEach(c=>{if(sl.contains(c.el))paint(c,performance.now()/1000,true);});});
+if(!silent){const v=sl.dataset.verdict;if(v==="bad")sfx.bad();else if(v==="ok")sfx.ok();}
+const dot=$$("#rail .dot")[n];
+if(dot&&dot.scrollIntoView)dot.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});}
+function next(){if(S.slide<N-1){go(S.slide+1);sfx.nav();}}
+function prev(){if(S.slide>0){go(S.slide-1);sfx.nav();}}
+function buildOverview(){const g=$("#ovGrid");g.innerHTML="";
+slides.forEach((s,i)=>{const b=document.createElement("button");b.className="ovcard";b.type="button";
+b.innerHTML='<div class="thumb"><span class="num">'+String(i+1).padStart(2,"0")+'</span><canvas></canvas></div>'+
+'<div class="meta"><div class="kk">'+s.dataset.kicker+'</div><div class="tt">'+s.dataset.title+'</div></div>';
+b.addEventListener("click",()=>{go(i);closeOverview();sfx.nav();});
+g.appendChild(b);drawThumb(b.querySelector("canvas"),i);});}
+function drawThumb(cv,i){const d=Math.min(window.devicePixelRatio||1,2);
+const w=232,h=104;cv.width=w*d;cv.height=h*d;
+const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);const p=P();
+x.fillStyle=p.bg;x.fillRect(0,0,w,h);x.strokeStyle=p.grid;x.lineWidth=1;
+for(let k=14;k<w;k+=18){x.beginPath();x.moveTo(k,0);x.lineTo(k,h);x.stroke();}
+for(let k=14;k<h;k+=18){x.beginPath();x.moveTo(0,k);x.lineTo(w,k);x.stroke();}
+const accent=slides[i].dataset.part==="2"?p.violet:p.cyan;
+if(i===0){x.beginPath();
+for(let px=0;px<=w;px+=1.5){const u=(px/w*2.6)%1;x.lineTo(px,h*.6-ecg(u)*h*.34);}
+x.strokeStyle=p.cyan;x.lineWidth=1.6;x.stroke();}
+else if(i===4){x.beginPath();VCC.forEach((v,j)=>{const px=14+(w-28)*(j/4),py=h-12-(v.a/700)*(h-26);j?x.lineTo(px,py):x.moveTo(px,py);});
+x.strokeStyle=p.cyan;x.lineWidth=2;x.stroke();
+x.strokeStyle=p.red;x.setLineDash([3,3]);x.beginPath();x.moveTo(w-14,8);x.lineTo(w-14,h-12);x.stroke();x.setLineDash([]);}
+else if(i===6){CERT.forEach((c2,j)=>{const y=20+j*24;
+x.fillStyle=p.bg2;x.fillRect(14,y,w-28,9);
+x.fillStyle=p.green;x.fillRect(14,y,Math.max(3,(w-28)*(c2.imp/INT32MAX)*40),9);});}
+else if(i===8){[w*.22,w*.5,w*.78].forEach((px,j)=>{
+x.strokeStyle=[p.cyan,p.violet,p.amber][j];x.lineWidth=1.4;
+x.beginPath();x.roundRect(px-24,h/2-15,48,30,6);x.stroke();});
+x.strokeStyle=p.line;x.beginPath();x.moveTo(w*.22+24,h/2);x.lineTo(w*.5-24,h/2);
+x.moveTo(w*.5+24,h/2);x.lineTo(w*.78-24,h/2);x.stroke();}
+else if(i===10){x.strokeStyle=p.green;x.lineWidth=7;x.beginPath();x.arc(w/2,h/2,26,-1.57,4.5);x.stroke();
+x.strokeStyle=p.amber;x.beginPath();x.arc(w/2,h/2,26,4.55,4.71);x.stroke();}
+else if(i===13){ESBMC.forEach((m,j)=>{const y=22+j*24;
+x.fillStyle=p.bg2;x.fillRect(14,y,w-28,9);
+x.fillStyle=m.st==="ok"?p.green:p.red;x.fillRect(14,y,(w-28)*(m.s/2000),9);});}
+else{const rr=rng(S.seed+i*31);
+for(let k=0;k<5;k++){const y=22+k*15,ww=(w-30)*(.35+rr()*.6);
+x.fillStyle=k%2?accent:p.line;x.globalAlpha=k%2?.55:.4;x.fillRect(14,y,ww,6);x.globalAlpha=1;}}
+x.fillStyle=accent;x.globalAlpha=.14;x.fillRect(0,h-3,w,3);x.globalAlpha=1;}
+function openOverview(){S.overview=true;$("#overview").classList.add("open");
+$$(".ovcard canvas").forEach((c2,i)=>drawThumb(c2,i));}
+function closeOverview(){S.overview=false;$("#overview").classList.remove("open");}
+function fit(){const st=$("#stage");const cs=getComputedStyle(st);
+const aw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+const ah=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+const s=Math.min(aw/1280,ah/720);
+$("#deck").style.transform="scale("+s+")";
+$("#deck").style.width="1280px";$("#deck").style.height="720px";
+Object.values(CH).forEach(c=>{if(slides[S.slide].contains(c.el))paint(c,performance.now()/1000,true);});}
+function syncSound(){$("#btnSound").setAttribute("aria-pressed",String(S.sound));
+$("#icoSound").innerHTML=S.sound
+?'<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/>'
+:'<path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v2.2l2.4 2.4zM19 12c0 .94-.2 1.82-.55 2.62l1.46 1.46A8.9 8.9 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.9 8.9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9zM12 4L9.91 6.09 12 8.18z"/>';}
+$("#btnSound").addEventListener("click",()=>{S.sound=!S.sound;syncSound();if(S.sound)sfx.ok();});
+function setTheme(v){S.theme=v;document.documentElement.dataset.theme=v;
+Object.values(CH).forEach(c=>paint(c,performance.now()/1000,true));
+$$(".ovcard canvas").forEach((c2,i)=>drawThumb(c2,i));}
+$("#btnTheme").addEventListener("click",()=>{setTheme(S.theme==="console"?"paper":"console");sfx.tick();});
+$("#btnNotes").addEventListener("click",()=>{S.notes=!S.notes;
+$("#notes").classList.toggle("open",S.notes);
+$("#btnNotes").setAttribute("aria-pressed",String(S.notes));sfx.tick();});
+$("#nClose").addEventListener("click",()=>{S.notes=false;$("#notes").classList.remove("open");
+$("#btnNotes").setAttribute("aria-pressed","false");});
+$("#btnOverview").addEventListener("click",()=>{S.overview?closeOverview():openOverview();sfx.tick();});
+$("#ovClose").addEventListener("click",closeOverview);
+$("#overview").addEventListener("click",e=>{if(e.target.id==="overview")closeOverview();});
+$("#btnFull").addEventListener("click",()=>{
+if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>toast("Tela cheia indisponível"));}
+else document.exitFullscreen&&document.exitFullscreen();sfx.tick();});
+$("#navPrev").addEventListener("click",prev);
+$("#navNext").addEventListener("click",next);
+$("#matrix").addEventListener("click",e=>{const a=e.target.closest(".axis");if(!a)return;
+const on=a.classList.contains("sel");$$(".axis").forEach(x=>x.classList.remove("sel"));
+if(!on){a.classList.add("sel");
+const txt=["Implantação eficiente, mas nenhuma garantia matemática sobre o código gerado.",
+"Verificação em ponto flutuante: os efeitos de largura finita do INT8 ficam fora do modelo.",
+"Ferramentas maduras para C e ponto fixo, que não escalam para grafos computacionais.",
+"Reparo no nível do modelo: a garantia não é revalidada após a compilação embarcado."][+a.dataset.axis];
+$("#axisHint").innerHTML="<b>Lacuna do eixo "+(+a.dataset.axis+1)+":</b> "+txt;}
+else{$("#axisHint").textContent="Clique em um eixo para destacar a lacuna que ele deixa em aberto.";}
+sfx.tick();});
+$("#matrix").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const a=e.target.closest(".axis");if(a){e.preventDefault();a.click();}}});
+function timerTick(dt){if(!S.timer.run)return;
+S.timer.el+=dt;$("#tClock").textContent=mmss(S.timer.el);
+const sl=slides[S.slide];const t0=+sl.dataset.t,d=+sl.dataset.dur;
+const drift=S.timer.el-(t0+d);const pe=$("#tPace");
+if(S.timer.el>t0+d){pe.textContent="+"+mmss(drift)+" além";pe.className="pace behind";}
+else if(S.timer.el<t0){pe.textContent="−"+mmss(t0-S.timer.el)+" adiantado";pe.className="pace ahead";}
+else{pe.textContent="no ritmo · alvo "+mmss(t0+d);pe.className="pace";}}
+$("#tPlay").addEventListener("click",()=>{S.timer.run=!S.timer.run;
+$("#tPlay").innerHTML=S.timer.run
+?'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>'
+:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+sfx.tick();toast(S.timer.run?"Cronômetro em curso":"Cronômetro pausado");});
+$("#tReset").addEventListener("click",()=>{S.timer.el=0;$("#tClock").textContent="00:00";
+$("#tPace").textContent="alvo 12:00";$("#tPace").className="pace";sfx.tick();});
+function copyNotes(){const txt=NOTES[S.slide].replace(/<[^>]+>/g,"");
+const head="Slide "+(S.slide+1)+" — "+slides[S.slide].dataset.title+"\n"+$("#nTime").textContent+"\n";
+const full=head+txt;
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(full).then(()=>{toast("Roteiro copiado");sfx.ok();}).catch(()=>fallbackCopy(full));}
+else fallbackCopy(full);}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");toast("Roteiro copiado");sfx.ok();}catch(e){toast("Não foi possível copiar");sfx.warn();}
+document.body.removeChild(ta);}
+$("#nCopy").addEventListener("click",copyNotes);
+$("#btnPrint").addEventListener("click",doPrint);
+let printTheme=null;
+function doPrint(){sfx.tick();toast("Preparando PDF 320 × 180 mm…");setTimeout(()=>window.print(),260);}
+window.addEventListener("beforeprint",()=>{printTheme=S.theme;
+document.documentElement.dataset.theme="paper";slides.forEach(s=>s.classList.add("on"));
+Object.values(CH).forEach(c=>{const holder=c.el.parentElement;const h=+c.el.dataset.h;
+c.el.style.height=h+"px";sizeCanvas(c,2);
+const x=c.ctx;x.setTransform(c.dpr,0,0,c.dpr,0,0);x.clearRect(0,0,c.px,c.py);c.draw(x,c.px,c.py,3.2);
+let img=holder.querySelector("img.print-only");
+if(!img){img=document.createElement("img");img.className="print-only";img.alt="";holder.appendChild(img);}
+try{img.src=c.el.toDataURL("image/png");}catch(e){}
+img.style.height=h+"px";img.style.objectFit="contain";});});
+window.addEventListener("afterprint",()=>{if(printTheme)document.documentElement.dataset.theme=printTheme;
+slides.forEach((s,j)=>s.classList.toggle("on",j===S.slide));
+Object.values(CH).forEach(c=>{c.el.style.height="";});
+requestAnimationFrame(()=>{fit();Object.values(CH).forEach(c=>{if(slides[S.slide].contains(c.el))paint(c,performance.now()/1000,true);});});});
+window.addEventListener("keydown",e=>{
+const tag=(e.target.tagName||"").toLowerCase();
+if(tag==="input"||tag==="select"||tag==="textarea"){if(e.key==="Escape")e.target.blur();return;}
+switch(e.key){
+case"ArrowRight":case"PageDown":case" ":e.preventDefault();next();break;
+case"ArrowLeft":case"PageUp":e.preventDefault();prev();break;
+case"Home":e.preventDefault();go(0);sfx.nav();break;
+case"End":e.preventDefault();go(N-1);sfx.nav();break;
+case"Enter":e.preventDefault();$("#tPlay").click();break;
+case"Escape":if(S.overview)closeOverview();else if(S.notes)$("#nClose").click();break;
+default:const k=e.key.toLowerCase();
+if(k==="o"){S.overview?closeOverview():openOverview();sfx.tick();}
+else if(k==="n")$("#btnNotes").click();
+else if(k==="m")$("#btnSound").click();
+else if(k==="t")$("#btnTheme").click();
+else if(k==="f")$("#btnFull").click();
+else if(k==="p"){e.preventDefault();doPrint();}
+else if(k>="1"&&k<="9"){go(+k-1);sfx.nav();}
+else if(k==="0"){go(9);sfx.nav();}}});
+let tx=0,ty=0,tt=0;
+$("#stage").addEventListener("touchstart",e=>{if(e.touches.length!==1)return;
+tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now();},{passive:true});
+$("#stage").addEventListener("touchend",e=>{if(Date.now()-tt>650)return;
+const t2=e.changedTouches[0];const dx=t2.clientX-tx,dy=t2.clientY-ty;
+if(Math.abs(dx)>62&&Math.abs(dx)>Math.abs(dy)*1.6){dx<0?next():prev();}},{passive:true});
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/1000,.1);last=now;const t=now/1000;
+timerTick(dt);const sl=slides[S.slide];
+if(!S.overview)for(const id in CH){const c=CH[id];if(sl.contains(c.el))paint(c,t);}
+requestAnimationFrame(loop);}
+function boot(){buildRail();buildScrub();buildFootProgress();buildTensors();buildOverview();
+syncSound();go(0,true);fit();requestAnimationFrame(loop);
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe($("#stage"));}
+window.addEventListener("resize",fit);
+window.addEventListener("orientationchange",()=>setTimeout(fit,220));
+document.addEventListener("fullscreenchange",()=>setTimeout(fit,120));
+setTimeout(()=>{fit();Object.values(CH).forEach(c=>{if(slides[0].contains(c.el))paint(c,performance.now()/1000,true);});},80);
+setTimeout(()=>toast("← → navegar · O grade · N roteiro · P exportar PDF"),900);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+</script>
+</body>
+</html>

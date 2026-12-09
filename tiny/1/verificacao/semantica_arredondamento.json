@@ -1,0 +1,58 @@
+[
+  {
+    "srdhm": "floor",
+    "pot": "std",
+    "v1": 719,
+    "v2": 601,
+    "total": 1320
+  },
+  {
+    "srdhm": "floor",
+    "pot": "sem_mais1",
+    "v1": 719,
+    "v2": 602,
+    "total": 1321
+  },
+  {
+    "srdhm": "floor",
+    "pot": "ge",
+    "v1": 709,
+    "v2": 577,
+    "total": 1286
+  },
+  {
+    "srdhm": "floor",
+    "pot": "halfup",
+    "v1": 719,
+    "v2": 602,
+    "total": 1321
+  },
+  {
+    "srdhm": "trunc",
+    "pot": "std",
+    "v1": 719,
+    "v2": 602,
+    "total": 1321
+  },
+  {
+    "srdhm": "trunc",
+    "pot": "sem_mais1",
+    "v1": 718,
+    "v2": 599,
+    "total": 1317
+  },
+  {
+    "srdhm": "trunc",
+    "pot": "ge",
+    "v1": 708,
+    "v2": 574,
+    "total": 1282
+  },
+  {
+    "srdhm": "trunc",
+    "pot": "halfup",
+    "v1": 718,
+    "v2": 599,
+    "total": 1317
+  }
+]

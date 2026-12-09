@@ -1,0 +1,46 @@
+{
+  "n": 600,
+  "delta_lsb": 8.0,
+  "flips_rede": [
+    263,
+    275
+  ],
+  "flips_raw": [
+    263,
+    275
+  ],
+  "benignas_rede": 2,
+  "prejudiciais_rede": 0,
+  "benignas_raw": 2,
+  "prejudiciais_raw": 0,
+  "m_rede_min": 0.9025097532877169,
+  "m_rede_mediana": 57.63851213812225,
+  "m_raw_min": 0.43943375562238884,
+  "m_raw_mediana": 57.21105570313211,
+  "U_le_tamanho": 14,
+  "U_lt_tamanho": 14,
+  "U_le_indices": [
+    93,
+    153,
+    238,
+    240,
+    246,
+    263,
+    275,
+    294,
+    315,
+    344,
+    399,
+    508,
+    542,
+    593
+  ],
+  "flips_fora_de_U": 0,
+  "faixas_m_rede": {
+    "1.0": 1,
+    "2.0": 3,
+    "4.0": 6,
+    "5.48": 12,
+    "8.0": 14
+  }
+}

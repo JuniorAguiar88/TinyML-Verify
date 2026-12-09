@@ -1,0 +1,474 @@
+{
+  "sha256_h5": "b3249f318181dabf727d32b33964efbab722f4d2428e7bea50128c3647fdac22",
+  "sha256_v1_original": "a09bca3725c998697cb5498973bde0f62f7f0980c2523db5952a87c6ab5027be",
+  "sha256_v1_repro": "3efb41fc9d1ed31567a4b0e9d3b75103f1d451f83b00b527cb57da3b23cac94b",
+  "sha256_v2": "84cb13a40b06a6e3a062e51607b9ad8ec821607601fe6f6fa0d82f893f7ebc61",
+  "tf": "2.21.0",
+  "keras": "3.15.1",
+  "acc_keras_holdout": 465,
+  "input_shape": [
+    null,
+    187,
+    1
+  ],
+  "alargamento": {
+    "dense_1": {
+      "n": 32,
+      "max_v1": 13.227417945861816,
+      "max_v2": 16.50904655456543,
+      "razao_max": 1.2940562963485718,
+      "alargados": 7,
+      "mortos_v1": 18,
+      "reativados": 0,
+      "por_neuronio": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.2287834882736206,
+        1.0891016721725464,
+        1.0,
+        1.2241199016571045,
+        1.2161751985549927,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.1845378875732422,
+        1.2480928897857666,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.2940562963485718
+      ]
+    },
+    "dense_2": {
+      "n": 16,
+      "max_v1": 8.940937995910645,
+      "max_v2": 10.813309669494629,
+      "razao_max": 1.2255167961120605,
+      "alargados": 3,
+      "mortos_v1": 5,
+      "reativados": 0,
+      "por_neuronio": [
+        1.0,
+        1.2255167961120605,
+        1.0,
+        1.0,
+        1.0,
+        1.1443332433700562,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.2094155550003052,
+        1.0
+      ]
+    },
+    "output": {
+      "n": 1,
+      "max_v1": 0.9987976551055908,
+      "max_v2": 0.9987976551055908,
+      "razao_max": 1.0,
+      "alargados": 0,
+      "mortos_v1": 0,
+      "reativados": 0,
+      "por_neuronio": [
+        1.0
+      ]
+    }
+  },
+  "params_v1": {
+    "serving_default_input_layer:0": [
+      [
+        0.030882352963089943,
+        -128
+      ],
+      [
+        1,
+        187,
+        1
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/flatten_1/strided_slice/stack": [
+      [
+        0.0,
+        0
+      ],
+      [
+        1
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "arith.constant": [
+      [
+        0.0,
+        0
+      ],
+      [
+        1
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/Reshape/shape/1": [
+      [
+        0.0,
+        0
+      ],
+      [],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/output_1/Add": [
+      [
+        0.00015869496564846486,
+        0
+      ],
+      [
+        1
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/output_1/MatMul": [
+      [
+        0.004526060074567795,
+        0
+      ],
+      [
+        1,
+        16
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_2_1/Relu;sequential_1/dense_2_1/BiasAdd": [
+      [
+        0.0,
+        0
+      ],
+      [
+        16
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/dense_2_1/MatMul": [
+      [
+        0.0,
+        0
+      ],
+      [
+        16,
+        32
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_1_1/Relu;sequential_1/dense_1_1/BiasAdd": [
+      [
+        0.0,
+        0
+      ],
+      [
+        32
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/dense_1_1/MatMul": [
+      [
+        0.0,
+        0
+      ],
+      [
+        32,
+        187
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/flatten_1/Shape": [
+      [
+        0.0,
+        0
+      ],
+      [
+        3
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/strided_slice": [
+      [
+        0.0,
+        0
+      ],
+      [],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/Reshape/shape": [
+      [
+        0.0,
+        0
+      ],
+      [
+        2
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/Reshape": [
+      [
+        0.030882352963089943,
+        -128
+      ],
+      [
+        1,
+        187
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_1_1/MatMul;sequential_1/dense_1_1/Relu;sequential_1/dense_1_1/BiasAdd": [
+      [
+        0.051872219890356064,
+        -128
+      ],
+      [
+        1,
+        32
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_2_1/MatMul;sequential_1/dense_2_1/Relu;sequential_1/dense_2_1/BiasAdd": [
+      [
+        0.03506249561905861,
+        -128
+      ],
+      [
+        1,
+        16
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/output_1/MatMul;sequential_1/output_1/Add": [
+      [
+        0.042084965854883194,
+        -33
+      ],
+      [
+        1,
+        1
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "StatefulPartitionedCall_1:0": [
+      [
+        0.00390625,
+        -128
+      ],
+      [
+        1,
+        1
+      ],
+      "<class 'numpy.int8'>"
+    ]
+  },
+  "params_v2": {
+    "serving_default_input_layer:0": [
+      [
+        0.030882352963089943,
+        -128
+      ],
+      [
+        1,
+        187,
+        1
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/flatten_1/strided_slice/stack": [
+      [
+        0.0,
+        0
+      ],
+      [
+        1
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "arith.constant": [
+      [
+        0.0,
+        0
+      ],
+      [
+        1
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/Reshape/shape/1": [
+      [
+        0.0,
+        0
+      ],
+      [],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/output_1/Add": [
+      [
+        0.00019192812032997608,
+        0
+      ],
+      [
+        1
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/output_1/MatMul": [
+      [
+        0.004526060074567795,
+        0
+      ],
+      [
+        1,
+        16
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_2_1/Relu;sequential_1/dense_2_1/BiasAdd": [
+      [
+        0.0,
+        0
+      ],
+      [
+        16
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/dense_2_1/MatMul": [
+      [
+        0.0,
+        0
+      ],
+      [
+        16,
+        32
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_1_1/Relu;sequential_1/dense_1_1/BiasAdd": [
+      [
+        0.0,
+        0
+      ],
+      [
+        32
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/dense_1_1/MatMul": [
+      [
+        0.0,
+        0
+      ],
+      [
+        32,
+        187
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/flatten_1/Shape": [
+      [
+        0.0,
+        0
+      ],
+      [
+        3
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/strided_slice": [
+      [
+        0.0,
+        0
+      ],
+      [],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/Reshape/shape": [
+      [
+        0.0,
+        0
+      ],
+      [
+        2
+      ],
+      "<class 'numpy.int32'>"
+    ],
+    "sequential_1/flatten_1/Reshape": [
+      [
+        0.030882352963089943,
+        -128
+      ],
+      [
+        1,
+        187
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_1_1/MatMul;sequential_1/dense_1_1/Relu;sequential_1/dense_1_1/BiasAdd": [
+      [
+        0.06474136561155319,
+        -128
+      ],
+      [
+        1,
+        32
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/dense_2_1/MatMul;sequential_1/dense_2_1/Relu;sequential_1/dense_2_1/BiasAdd": [
+      [
+        0.04240512102842331,
+        -128
+      ],
+      [
+        1,
+        16
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "sequential_1/output_1/MatMul;sequential_1/output_1/Add": [
+      [
+        0.042084965854883194,
+        -33
+      ],
+      [
+        1,
+        1
+      ],
+      "<class 'numpy.int8'>"
+    ],
+    "StatefulPartitionedCall_1:0": [
+      [
+        0.00390625,
+        -128
+      ],
+      [
+        1,
+        1
+      ],
+      "<class 'numpy.int8'>"
+    ]
+  }
+}
